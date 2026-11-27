@@ -38,9 +38,18 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:
 @media(max-width:900px){.shell{grid-template-columns:1fr;padding:14px}.sidebar{position:static}.nav-list{grid-template-columns:repeat(2,1fr)}.topbar-inner{padding:9px 12px}.brand-mark{width:40px;height:40px}.timer-label{display:none}.audio-grid,.summary-grid{grid-template-columns:1fr}.info-grid{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}}
 @media(max-width:580px){.welcome-content,.welcome-banner,.section-body,.section-head{padding:20px}.nav-list{grid-template-columns:1fr}.brand-text span{display:none}.timer{padding:7px 9px}.actions,.actions-right{width:100%}.actions button,.actions-right button{flex:1}.question-card{padding:13px}.option{padding:9px}.shell{padding:8px}.topbar-inner{gap:9px}}
 @media print{.topbar,.sidebar,.actions,.rec-controls,.upload-fallback,.footer-note{display:none!important}.shell{display:block;padding:0}.panel{box-shadow:none;border:0}.section-view{display:block!important;page-break-after:always}.section-body{padding:12px}.question-card{break-inside:avoid}}
+
+.writing-box textarea{width:100%;border:1px solid #bdc9c2;border-radius:11px;padding:12px}
+.upload-fallback input{display:block;max-width:100%;margin:8px 0}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+#submissionCode{overflow-wrap:anywhere}.score-card{min-width:0}
+@media(max-width:580px){.hero{padding:12px}.brand-text strong{font-size:.88rem}.timer{flex-shrink:0}.consent{min-width:0}.record-indicator{flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{#welcomeScreen,.topbar,.sidebar,.actions,.rec-controls,.upload-fallback,.footer-note,.modal-backdrop,.toast,#persistenceNotice{display:none!important}#app{display:block!important}#testForm>.section-view{display:none!important}#testForm>.section-view[data-section="results"]{display:block!important;page-break-after:auto}}
 </style>
 </head>
 <body>
+<noscript><p class="notice warning">Enable JavaScript to complete this diagnostic test.</p></noscript>
 <div id="welcomeScreen" class="hero">
   <section class="welcome" aria-labelledby="welcomeTitle">
     <div class="welcome-banner">
@@ -60,9 +69,9 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:
         <div class="field"><label for="documentId">ID number *</label><input id="documentId" name="documentId" required maxlength="40" inputmode="numeric"></div>
         <div class="field"><label for="email">Email address</label><input id="email" name="email" type="email" maxlength="120"></div>
         <div class="field"><label for="group">Group *</label><input id="group" name="group" required maxlength="50"></div>
-        <div class="field"><label for="teacher">Professor</label><input id="teacher" name="P" maxlength="120"></div>
+        <div class="field"><label for="teacher">Professor</label><input id="teacher" name="teacher" maxlength="120"></div>
         <label class="consent full"><input id="consent" type="checkbox" required><span>I confirm that I will complete this test individually. I authorize the academic processing of my responses and oral recording. The application records the number of tab changes, but it does not collect information about other webpages.</span></label>
-        <div class="field full"><button class="primary" type="submit">Start test</button></div>
+        <div class="field full"><button class="primary" type="submit" disabled>Start test</button></div>
       </form>
       <p class="footer-note">The results do not constitute an official CEFR certification. They are used to guide the instructional process for this course.</p>
     </div>
@@ -80,11 +89,12 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:
 <div class="shell">
   <aside class="sidebar">
     <div class="progress-label"><span>Progress</span><strong id="progressText">0 %</strong></div>
-    <div class="progress-track"><div id="progressFill" class="progress-fill"></div></div>
+    <div id="progressTrack" class="progress-track" role="progressbar" aria-label="Test completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill" class="progress-fill"></div></div>
     <nav id="sectionNav" class="nav-list" aria-label="Test sections"></nav>
     <div class="sidebar-meta"><strong id="studentBadge"></strong><br><span id="saveStatus">Local autosave active</span></div>
   </aside>
   <main class="main">
+    <div id="persistenceNotice" class="notice warning hidden" role="status"></div>
     <form id="testForm">
       <section class="panel section-view" data-section="listening">
         <div class="section-head"><div class="eyebrow">Section 1 · 10 points</div><h2>Listening Comprehension</h2><p>Listen to each audio recording twice and answer questions 1–10.</p></div>
@@ -142,14 +152,14 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:
         <div class="section-head"><div class="eyebrow">Section 4 · 15 points</div><h2>Written Production</h2><p>Write a continuous text of 70–90 words in English.</p></div>
         <div class="section-body writing-box" data-written>
           <div class="notice"><strong>Include all five elements:</strong><small>A personal introduction, a habitual activity, a past activity, a future plan, and a recommendation for a place in your city. Do not use a list format.</small></div>
-          <textarea id="writingText" name="writingText" maxlength="1800" aria-describedby="wordCounter"></textarea>
+          <textarea id="writingText" name="writingText" maxlength="1800" aria-label="Your written response in English" aria-describedby="wordCounter wordGuidance"></textarea>
           <div class="counter-row"><span id="wordCounter">0 words</span><span id="wordGuidance">Expected length: 70–90 words</span></div>
           <div class="actions"><button type="button" class="ghost prev-btn">Previous</button><button type="button" class="primary next-btn">Continue</button></div>
         </div>
       </section>
 
       <section class="panel section-view hidden" data-section="translation">
-        <div class="section-head"><div class="eyebrow">Section 6 · 20 points</div><h2>Translation and Intercultural Mediation</h2><p>Translate the messages and select the most functional solutions.</p></div>
+        <div class="section-head"><div class="eyebrow">Section 5 · 20 points</div><h2>Translation and Intercultural Mediation</h2><p>Translate the messages and select the most functional solutions.</p></div>
         <div class="section-body" data-written>
           <h3>Part A · Open-ended translation</h3>
           <div class="translation-item"><label for="q26">26. My classes start at eight o’clock.</label><textarea id="q26" name="q26"></textarea></div>
@@ -168,7 +178,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:
       </section>
 
       <section class="panel section-view hidden" data-section="research">
-        <div class="section-head"><div class="eyebrow">Section 7 · 10 points</div><h2>Research Readiness</h2><p>Interpret the extracts and select the most appropriate answer.</p></div>
+        <div class="section-head"><div class="eyebrow">Section 6 · 10 points</div><h2>Research Readiness</h2><p>Interpret the extracts and select the most appropriate answer.</p></div>
         <div class="section-body" data-written>
           <div class="dictionary-extract"><strong>Dictionary extract:</strong> <em>book</em> /bʊk/ noun [C] a written work; verb [T] to arrange a seat, room, or ticket in advance. <strong>Example:</strong> We booked a room online.</div>
           <fieldset class="question-card" id="qcard-36"><legend><span class="q-number">36</span>In “We booked a room,” book is:</legend><div class="options"><label class="option"><input type="radio" name="q36" value="A" data-q="36"><span class="option-letter">A</span><span>A noun</span></label><label class="option"><input type="radio" name="q36" value="B" data-q="36"><span class="option-letter">B</span><span>A verb</span></label><label class="option"><input type="radio" name="q36" value="C" data-q="36"><span class="option-letter">C</span><span>An adjective</span></label><label class="option"><input type="radio" name="q36" value="D" data-q="36"><span class="option-letter">D</span><span>A preposition</span></label></div></fieldset>
@@ -181,16 +191,17 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:
       </section>
 
       <section class="panel section-view hidden" data-section="oral">
-        <div class="section-head"><div class="eyebrow">Section 5 · 15 points</div><h2>Oral Production</h2><p>Record a 2–3 minute audio response. You may use keyword notes, but you may not read a complete script.</p></div>
+        <div class="section-head"><div class="eyebrow">Section 7 · 15 points</div><h2>Oral Production</h2><p>Record a 2–3 minute audio response. You may use keyword notes, but you may not read a complete script.</p></div>
         <div class="section-body">
           <div id="writtenLockInfo" class="locked-banner"><strong>The written section must be completed before recording is enabled.</strong></div>
           <div class="oral-prompts"><strong>Address all four prompts:</strong><ol><li>Introduce yourself: state your name, city of origin, and academic program.</li><li>Describe a habitual activity and a place in your city.</li><li>Mention a past activity and a future plan.</li><li>Recommend a place to a visitor and briefly explain why.</li></ol></div>
           <div class="recorder">
-            <div id="secureContextMessage" class="notice warning hidden"><strong>The microphone requires HTTPS or localhost.</strong><small>Open the application from a secure website or upload an audio file using the alternative option.</small></div>
-            <div class="rec-controls"><button type="button" id="startRecordBtn" class="primary" disabled>Start recording</button><button type="button" id="stopRecordBtn" class="danger-btn" disabled>Stop</button><button type="button" id="deleteRecordBtn" class="ghost" disabled>Delete and record again</button></div>
+            <div id="secureContextMessage" class="notice warning hidden"><strong>Microphone recording is unavailable.</strong><small>Use a browser that supports recording over HTTPS or localhost, or upload an audio file below.</small></div>
+            <div class="rec-controls"><button type="button" id="startRecordBtn" class="primary" disabled>Start recording</button><button type="button" id="stopRecordBtn" class="danger-btn" disabled>Stop</button><button type="button" id="deleteRecordBtn" class="ghost" disabled>Delete and record again</button><button type="button" id="downloadOralBtn" class="secondary" disabled>Download recording</button></div>
             <div id="recordIndicator" class="record-indicator"><span class="dot"></span><span id="recordStatus">No recording</span><span id="recordTime" class="record-time">00:00</span></div>
+            <p id="oralValidation" class="audio-status" role="status">Required duration: 2–3 minutes.</p>
             <audio id="oralPreview" class="audio-preview hidden" controls></audio>
-            <div class="upload-fallback"><label for="oralUpload"><strong>Alternative: upload a recording</strong></label><input id="oralUpload" type="file" accept="audio/*"><small>Common audio formats are accepted. Recommended maximum file size: 12 MB.</small></div>
+            <div class="upload-fallback"><label for="oralUpload"><strong>Alternative: upload a recording</strong></label><input id="oralUpload" type="file" accept="audio/*" disabled><small>Upload a playable 2–3 minute audio recording. Maximum file size: 12 MB.</small></div>
           </div>
           <div class="actions"><button type="button" class="ghost prev-btn">Back</button><button type="button" id="submitBtn" class="primary" disabled>Submit test</button></div>
         </div>
@@ -206,7 +217,7 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:
             <div class="score-card"><strong id="submissionCode">—</strong><span>Submission code</span></div>
           </div>
           <div id="sectionScores" class="summary-grid" style="margin-top:13px"></div>
-          <div class="actions"><button type="button" id="downloadJsonBtn" class="secondary">Download JSON backup</button><button type="button" id="downloadCsvBtn" class="secondary">Download CSV summary</button><button type="button" id="printBtn" class="ghost">Print receipt</button></div>
+          <div class="actions"><button type="button" id="retrySubmitBtn" class="primary hidden">Retry delivery</button><button type="button" id="downloadJsonBtn" class="secondary">Download JSON backup</button><button type="button" id="downloadCsvBtn" class="secondary">Download CSV summary</button><button type="button" id="printBtn" class="ghost">Print receipt</button><button type="button" id="newSessionBtn" class="ghost">Start a new session</button></div>
           <p class="footer-note">Written production, open-ended translation, and oral production require instructor assessment using the corresponding rubrics.</p>
         </div>
       </section>
@@ -214,157 +225,687 @@ button,input,textarea,select{font:inherit}button{cursor:pointer}.hidden{display:
   </main>
 </div>
 
-<div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true"><div class="modal"><h2 id="modalTitle"></h2><div id="modalContent"></div><div class="modal-actions"><button id="modalCancel" class="ghost" type="button">Cancel</button><button id="modalConfirm" class="primary" type="button">Confirm</button></div></div></div>
+<div id="modalBackdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle" aria-describedby="modalContent"><div class="modal"><h2 id="modalTitle"></h2><div id="modalContent"></div><div class="modal-actions"><button id="modalCancel" class="ghost" type="button">Cancel</button><button id="modalConfirm" class="primary" type="button">Confirm</button></div></div></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <script>
 "use strict";
 const APP_CONFIG = Object.freeze({
-  appVersion: "1.0.0",
+  appVersion: "1.1.0",
   durationMinutes: 80,
   maxAudioPlays: 2,
   replayDelaySeconds: 30,
   maxOralBytes: 12 * 1024 * 1024,
-  // Replace the empty string with the /exec URL of the Google Apps Script deployment.
+  minOralSeconds: 120,
+  maxOralSeconds: 180,
+  requestTimeoutMs: 30000,
   googleAppsScriptUrl: "https://script.google.com/macros/s/AKfycbxhGndacrI2rVLCP61_iFcDjZbKBsMYiXXi5lNlNf7TpY34md3wxJLkBb1b8vDY8ytb/exec",
   showObjectiveScoreToStudent: true
 });
+/* Receiver contract: save the answers and audio, deduplicate by submission.id,
+   then return JSON {"ok":true,"submissionId":"<the same submission.id>"}.
+   A response must be readable cross-origin to confirm delivery. No blind retry
+   or no-cors fallback is used: either could repeat an already processed POST.
+   This standalone diagnostic exposes its answer key. For a protected exam,
+   move grading and authoritative validation to an authenticated receiver. */
 const SECTION_ORDER = ["listening","reading","language","writing","translation","research","oral","results"];
 const SECTION_LABELS = {
-  listening:["1","Listening Comprehension"],reading:["2","Reading Comprehension"],language:["3","Language Use"],writing:["4","Written Production"],translation:["6","Translation and Mediation"],research:["7","Research Readiness"],oral:["5","Oral Production"]
+  listening:["1","Listening Comprehension"], reading:["2","Reading Comprehension"],
+  language:["3","Language Use"], writing:["4","Written Production"],
+  translation:["5","Translation and Mediation"], research:["6","Research Readiness"],
+  oral:["7","Oral Production"]
 };
 const OBJECTIVE_KEY = {1:"A",2:"B",3:"B",4:"B",5:"C",6:"A",7:"B",8:"B",9:"C",10:"A",11:"B",12:"B",13:"B",14:"B",15:"A",16:"A",17:"B",18:"B",19:"C",20:"B",21:"B",22:"B",23:"A",24:"B",25:"C",31:"B",32:"B",33:"A",34:"A",35:"C",36:"B",37:"B",38:"B",39:"B",40:"C"};
 const POINTS = {1:1,2:1,3:1,4:1,5:1,6:1,7:1,8:1,9:1,10:1,11:2,12:2,13:2,14:2,15:2,16:2,17:2,18:2,19:2,20:2,21:2,22:2,23:2,24:2,25:2,31:2,32:2,33:2,34:2,35:2,36:2,37:2,38:2,39:2,40:2};
-const STORAGE_KEY = "udea_diag_entrada_1301185_2026_2";
-const DB_NAME = "UdeADiagnosticAudio";
+const TEXT_ANSWERS = ["writingText","q26","q27","q28","q29","q30"];
+// A distinct key keeps older, potentially corrupted sessions untouched.
+const STORAGE_KEY = "udea_diag_final_1301185_2026_2_v2";
+const DB_NAME = "UdeADiagnosticFinal1301185V2";
 const DB_STORE = "recordings";
-let state = {
-  submissionId:null, started:false, startTime:null, writtenEndTime:null, submittedAt:null,
-  currentSection:"listening", writtenLocked:false, identity:{}, answers:{},
-  audioPlays:{audio1:0,audio2:0}, audioCooldownUntil:{audio1:0,audio2:0},
-  visibilityEvents:[], oralAttempts:0, oralMeta:null, submitted:false
-};
-let timerHandle=null, mediaRecorder=null, mediaStream=null, recordedChunks=[], oralBlob=null, recordTimer=null, recordStartedAt=null, finalPayload=null;
+const PAYLOAD_STORE = "submissions";
 const $ = sel => document.querySelector(sel);
 const $$ = sel => Array.from(document.querySelectorAll(sel));
-const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{const r=Math.random()*16|0,v=c==="x"?r:(r&3|8);return v.toString(16)}));
 const nowIso = () => new Date().toISOString();
-function toast(message){const el=$("#toast");el.textContent=message;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2600)}
-function saveState(){
-  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));$("#saveStatus").textContent="Saved: "+new Date().toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"});}catch(e){$("#saveStatus").textContent="Local saving was not available";}
+const uuid = () => globalThis.crypto?.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,c=>{
+  const r=globalThis.crypto?.getRandomValues ? crypto.getRandomValues(new Uint8Array(1))[0]&15 : Math.random()*16|0;
+  return (c==="x"?r:(r&3|8)).toString(16);
+});
+function freshState(){
+  return {
+    schemaVersion:2, submissionId:null, started:false, startTime:null, writtenEndTime:null,
+    submittedAt:null, finalized:false, submitted:false, currentSection:"listening",
+    writtenLocked:false, identity:{}, answers:{}, audioPlays:{audio1:0,audio2:0},
+    audioCooldownUntil:{audio1:0,audio2:0}, visibilityEvents:[], oralAttempts:0,
+    oralMeta:null, resultSummary:null
+  };
 }
-function loadState(){try{const raw=localStorage.getItem(STORAGE_KEY);if(raw)state={...state,...JSON.parse(raw)};}catch(e){console.warn(e)}}
-function clearSession(){localStorage.removeItem(STORAGE_KEY);deleteOralBlob().catch(()=>{});location.reload()}
-function openModal(title,html,{confirmText="Confirm",showCancel=true}={}){return new Promise(resolve=>{const b=$("#modalBackdrop");$("#modalTitle").textContent=title;$("#modalContent").innerHTML=html;$("#modalConfirm").textContent=confirmText;$("#modalCancel").classList.toggle("hidden",!showCancel);b.classList.remove("hidden");const cleanup=(value)=>{b.classList.add("hidden");$("#modalConfirm").onclick=null;$("#modalCancel").onclick=null;resolve(value)};$("#modalConfirm").onclick=()=>cleanup(true);$("#modalCancel").onclick=()=>cleanup(false);})}
-function escapeHtml(s){return String(s??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]))}
-function wordCount(text){return (text.trim().match(/\b[\p{L}\p{N}’'-]+\b/gu)||[]).length}
-function initNav(){const nav=$("#sectionNav");nav.innerHTML="";SECTION_ORDER.filter(s=>!['results'].includes(s)).forEach(sec=>{const [n,label]=SECTION_LABELS[sec];const btn=document.createElement("button");btn.type="button";btn.className="nav-btn";btn.dataset.target=sec;btn.innerHTML=`<span class="nav-num">${n}</span><span>${label}</span>`;btn.addEventListener("click",()=>navigate(sec));nav.appendChild(btn)});}
-function showApp(){
-  $("#welcomeScreen").classList.add("hidden");$("#app").classList.remove("hidden");
-  $("#studentBadge").textContent=state.identity.studentName||"Student";
-  restoreForm();initNav();setupAudioPlayers();setupRecorder();navigate(state.submitted?"results":state.currentSection||"listening",true);if(state.submitted)renderSavedResults();updateProgress();startTimer();
+let state=freshState(), oralBlob=null, oralValid=false, finalPayload=null;
+let timerHandle=null, mediaRecorder=null, mediaStream=null, recordTimer=null, recordStopHandle=null;
+let recordStartedAt=null, recordingStarting=false, oralProcessing=false, submissionBusy=false;
+let identityReady=false, eventsBound=false, finishPending=false, activeModal=null, toastHandle=null, restoring=false;
+let audioPlaying=null, dbPromise=null;
+const cooldownHandles=new Map();
+function toast(message){
+  clearTimeout(toastHandle);const el=$("#toast");el.textContent=message;el.classList.add("show");
+  toastHandle=setTimeout(()=>el.classList.remove("show"),4500);
+}
+function persistenceWarning(message){
+  $("#persistenceNotice").textContent=message;$("#persistenceNotice").classList.remove("hidden");
+  $("#saveStatus").textContent="Autosave needs attention";
+}
+function saveState(){
+  try{
+    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    $("#saveStatus").textContent="Saved: "+new Date().toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"});
+    return true;
+  }catch(error){
+    persistenceWarning("Autosave is unavailable. Keep this tab open and download your backup before closing it.");
+    return false;
+  }
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return false;
+    const saved=JSON.parse(raw);
+    if(saved.schemaVersion!==2 || !saved.started || typeof saved.submissionId!=="string" ||
+       !saved.submissionId || !Number.isFinite(Date.parse(saved.startTime)))return false;
+    const next=freshState();
+    next.submissionId=saved.submissionId;next.started=true;next.startTime=saved.startTime;
+    next.writtenEndTime=Number.isFinite(Date.parse(saved.writtenEndTime))?saved.writtenEndTime:null;
+    next.writtenLocked=!!saved.writtenLocked;next.finalized=!!saved.finalized;
+    next.submitted=!!saved.submitted && saved.resultSummary?.sendResult?.confirmed===true;
+    next.submittedAt=Number.isFinite(Date.parse(saved.submittedAt))?saved.submittedAt:null;
+    if(next.finalized)next.writtenLocked=true;
+    next.currentSection=SECTION_ORDER.includes(saved.currentSection)?saved.currentSection:"listening";
+    for(const name of ["studentName","documentId","email","group","teacher"]){
+      next.identity[name]=typeof saved.identity?.[name]==="string"?saved.identity[name].slice(0,120):"";
+    }
+    for(const q of Object.keys(OBJECTIVE_KEY)){
+      const value=saved.answers?.["q"+q];if(["A","B","C","D"].includes(value))next.answers["q"+q]=value;
+    }
+    for(const name of TEXT_ANSWERS){
+      if(typeof saved.answers?.[name]==="string")next.answers[name]=saved.answers[name];
+    }
+    for(const id of ["audio1","audio2"]){
+      next.audioPlays[id]=Math.max(0,Math.min(APP_CONFIG.maxAudioPlays,Number(saved.audioPlays?.[id])|0));
+      next.audioCooldownUntil[id]=Number(saved.audioCooldownUntil?.[id])||0;
+    }
+    next.visibilityEvents=Array.isArray(saved.visibilityEvents)?saved.visibilityEvents.filter(e=>e&&e.type==="hidden"&&typeof e.at==="string"):[];
+    next.oralAttempts=Math.max(0,Number(saved.oralAttempts)|0);
+    next.oralMeta=saved.oralMeta&&typeof saved.oralMeta.id==="string"?saved.oralMeta:null;
+    next.resultSummary=saved.resultSummary&&typeof saved.resultSummary==="object"?saved.resultSummary:null;
+    state=next;return true;
+  }catch(error){
+    persistenceWarning("The previous session could not be restored. Keep any downloaded backup and notify the instructor.");
+    return false;
+  }
+}
+function escapeHtml(s){return String(s??"").replace(/[&<>'"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","'":"&#39;",'"':"&quot;"}[c]));}
+function wordCount(text){return (String(text).trim().match(/[\p{L}\p{N}]+(?:[’'-][\p{L}\p{N}]+)*/gu)||[]).length;}
+function formatTime(seconds){const n=Math.max(0,Math.round(seconds));return String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");}
+function openModal(title,html,{confirmText="Confirm",showCancel=true,cancelText="Cancel"}={}){
+  if(activeModal)activeModal(false);
+  return new Promise(resolve=>{
+    const backdrop=$("#modalBackdrop"), previous=document.activeElement;
+    $("#modalTitle").textContent=title;$("#modalContent").innerHTML=html;
+    $("#modalConfirm").textContent=confirmText;$("#modalCancel").textContent=cancelText;
+    $("#modalCancel").classList.toggle("hidden",!showCancel);backdrop.classList.remove("hidden");
+    const onKey=event=>{
+      if(event.key==="Escape"&&showCancel){event.preventDefault();cleanup(false);}
+      if(event.key==="Tab"){
+        const first=showCancel?$("#modalCancel"):$("#modalConfirm"),last=$("#modalConfirm");
+        if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+        else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+      }
+    };
+    const cleanup=value=>{
+      if(activeModal!==cleanup)return;activeModal=null;backdrop.classList.add("hidden");
+      $("#modalConfirm").onclick=null;$("#modalCancel").onclick=null;backdrop.removeEventListener("keydown",onKey);
+      previous?.focus?.();resolve(value);
+    };
+    activeModal=cleanup;$("#modalConfirm").onclick=()=>cleanup(true);$("#modalCancel").onclick=()=>cleanup(false);
+    backdrop.addEventListener("keydown",onKey);$("#modalConfirm").focus();
+  });
+}
+function initNav(){
+  const nav=$("#sectionNav");nav.innerHTML="";
+  SECTION_ORDER.filter(s=>s!=="results").forEach(sec=>{
+    const [n,label]=SECTION_LABELS[sec],button=document.createElement("button");
+    button.type="button";button.className="nav-btn";button.dataset.target=sec;
+    button.innerHTML=`<span class="nav-num">${n}</span><span>${label}</span>`;
+    button.addEventListener("click",()=>navigate(sec));nav.appendChild(button);
+  });
 }
 function restoreForm(){
-  Object.entries(state.answers||{}).forEach(([name,value])=>{
-    const radios=$$(`input[type=radio][name="${CSS.escape(name)}"]`);if(radios.length){const r=radios.find(x=>x.value===value);if(r)r.checked=true;}else{const el=document.querySelector(`[name="${CSS.escape(name)}"]`);if(el)el.value=value;}
-  });
+  $$('#testForm input[type="radio"]').forEach(el=>el.checked=state.answers[el.name]===el.value);
+  TEXT_ANSWERS.forEach(name=>{const el=$("#"+name);if(el)el.value=state.answers[name]||"";});
   updateWordCounter();
-  if(state.writtenLocked)lockWrittenUI();
+}
+async function showApp(){
+  restoring=true;
+  $("#welcomeScreen").classList.add("hidden");$("#app").classList.remove("hidden");
+  $("#studentBadge").textContent=state.identity.studentName||"Student";
+  restoreForm();initNav();refreshControls();
+  navigate(state.finalized?"results":state.writtenLocked?"oral":state.currentSection,true);
+  startTimer();
+  if(state.finalized){
+    try{
+      finalPayload=await readDb(PAYLOAD_STORE,state.submissionId);
+      if(finalPayload?.submission?.id!==state.submissionId)finalPayload=null;
+    }catch(error){finalPayload=null;}
+  }
+  if(state.oralMeta){
+    try{
+      const saved=await readDb(DB_STORE,state.submissionId);
+      if(saved?.meta?.id===state.oralMeta.id && saved.blob instanceof Blob)oralBlob=saved.blob;
+    }catch(error){/* A full finalized backup may still recover the audio below. */}
+  }
+  if(!oralBlob&&finalPayload?.oral?.dataUrl){
+    try{oralBlob=dataUrlToBlob(finalPayload.oral.dataUrl);}catch(error){oralBlob=null;}
+  }
+  oralValid=!!oralBlob&&isOralDurationValid(state.oralMeta?.durationSeconds);
+  if(oralBlob)showOralPreview(oralBlob);
+  else if(state.oralMeta)persistenceWarning("The recording could not be restored. Keep your downloaded backup. If the test is still open, record or upload the oral response again.");
+  if(state.finalized)renderSavedResults();
+  restoring=false;refreshControls();updateProgress();
+  if(!state.writtenLocked)for(const id of ["audio1","audio2"])if(state.audioCooldownUntil[id]>Date.now())runCooldown(id);
 }
 function collectAnswers(){
-  $$('input[type="radio"]:checked').forEach(el=>state.answers[el.name]=el.value);
-  $$('textarea[name], input[name]').filter(el=>!['studentName','documentId','email','group','teacher'].includes(el.name)).forEach(el=>state.answers[el.name]=el.value);
-  saveState();updateProgress();
+  if(!state.started||state.writtenLocked||state.finalized)return;
+  const answers={};
+  $$('#testForm input[type="radio"]:checked').forEach(el=>{
+    if(Object.hasOwn(OBJECTIVE_KEY,el.name.slice(1))&&["A","B","C","D"].includes(el.value))answers[el.name]=el.value;
+  });
+  TEXT_ANSWERS.forEach(name=>{const el=$("#"+name);if(el)answers[name]=el.value;});
+  state.answers=answers;saveState();updateProgress();
 }
-function navigate(sec,force=false){
-  if(sec==="oral"&&!state.writtenLocked&&!force){toast("Finish the written section first.");navigate("research",true);return}
-  if(sec==="results"&&!state.submitted&&!force)return;
-  state.currentSection=sec;saveState();$$('.section-view').forEach(v=>v.classList.toggle('hidden',v.dataset.section!==sec));$$('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.target===sec));window.scrollTo({top:0,behavior:"smooth"});updateProgress();
+function navigate(section,force=false){
+  let sec=SECTION_ORDER.includes(section)?section:"listening";
+  if(state.finalized)sec="results";
+  if(sec==="oral"&&!state.writtenLocked){if(!force)toast("Finish the written section first.");sec="research";}
+  if(sec==="results"&&!state.finalized)return;
+  state.currentSection=sec;saveState();
+  $$(".section-view").forEach(view=>view.classList.toggle("hidden",view.dataset.section!==sec));
+  $$(".nav-btn").forEach(button=>{
+    button.classList.toggle("active",button.dataset.target===sec);
+    if(button.dataset.target===sec)button.setAttribute("aria-current","step");else button.removeAttribute("aria-current");
+  });
+  window.scrollTo({top:0,behavior:"smooth"});updateProgress();
 }
-function nextSection(){collectAnswers();const i=SECTION_ORDER.indexOf(state.currentSection);if(i>=0&&i<SECTION_ORDER.length-1)navigate(SECTION_ORDER[i+1])}
-function prevSection(){collectAnswers();const i=SECTION_ORDER.indexOf(state.currentSection);if(i>0)navigate(SECTION_ORDER[i-1])}
+function nextSection(){collectAnswers();const i=SECTION_ORDER.indexOf(state.currentSection);if(i>=0&&i<SECTION_ORDER.length-1)navigate(SECTION_ORDER[i+1]);}
+function prevSection(){collectAnswers();const i=SECTION_ORDER.indexOf(state.currentSection);if(i>0)navigate(SECTION_ORDER[i-1]);}
 function updateProgress(){
-  const objectiveAnswered=Object.keys(OBJECTIVE_KEY).filter(q=>state.answers['q'+q]).length;
-  const translations=[26,27,28,29,30].filter(q=>(state.answers['q'+q]||'').trim()).length;
+  const count=Object.keys(OBJECTIVE_KEY).filter(q=>state.answers["q"+q]).length;
+  const translations=[26,27,28,29,30].filter(q=>(state.answers["q"+q]||"").trim()).length;
   const wc=wordCount(state.answers.writingText||"");
-  const components=objectiveAnswered+translations+(wc?1:0)+(oralBlob?1:0);
-  const total=Object.keys(OBJECTIVE_KEY).length+5+1+1;
-  const pct=Math.round(components/total*100);$("#progressFill").style.width=pct+"%";$("#progressText").textContent=pct+" %";
-  const sectionQuestions={listening:[1,2,3,4,5,6,7,8,9,10],reading:[11,12,13,14,15],language:[16,17,18,19,20,21,22,23,24,25],translation:[26,27,28,29,30,31,32,33,34,35],research:[36,37,38,39,40]};
-  $$('[data-target]').forEach(btn=>{const s=btn.dataset.target;let done=false;if(sectionQuestions[s])done=sectionQuestions[s].every(q=>(state.answers['q'+q]||'').trim());if(s==='writing')done=wc>=70;if(s==='oral')done=!!oralBlob;btn.classList.toggle('complete',done)});
+  const percent=Math.round((count+translations+(wc?1:0)+(oralValid?1:0))/42*100);
+  $("#progressFill").style.width=percent+"%";$("#progressText").textContent=percent+" %";
+  $("#progressTrack").setAttribute("aria-valuenow",String(percent));
+  const questions={listening:[1,2,3,4,5,6,7,8,9,10],reading:[11,12,13,14,15],language:[16,17,18,19,20,21,22,23,24,25],translation:[26,27,28,29,30,31,32,33,34,35],research:[36,37,38,39,40]};
+  $$(".nav-btn").forEach(button=>{
+    const sec=button.dataset.target;
+    const complete=questions[sec]?questions[sec].every(q=>(state.answers["q"+q]||"").trim()):sec==="writing"?wc>=70&&wc<=90:sec==="oral"?oralValid:false;
+    button.classList.toggle("complete",!!complete);
+  });
 }
-function updateWordCounter(){const text=$("#writingText")?.value||state.answers.writingText||"";const n=wordCount(text);const c=$("#wordCounter"),g=$("#wordGuidance");if(!c)return;c.textContent=n+" words";c.className=n>=70&&n<=90?"good":n>0?"bad":"";g.textContent=n<70?`${70-n} more words required to reach the minimum`:n>90?`${n-90} words over the maximum`:"Length requirement met";}
+function updateWordCounter(){
+  const n=wordCount($("#writingText").value),counter=$("#wordCounter");counter.textContent=n+" words";
+  counter.className=n>=70&&n<=90?"good":n>0?"bad":"";
+  $("#wordGuidance").textContent=n<70?`${70-n} more words required to reach the minimum`:n>90?`${n-90} words over the maximum`:"Length requirement met";
+}
+function refreshControls(){
+  const locked=state.writtenLocked||state.finalized;
+  $("#testForm").classList.toggle("locked",locked);
+  $$("[data-written] input, [data-written] textarea, [data-written] button").forEach(el=>el.disabled=locked);
+  $$(".nav-btn").forEach(button=>button.disabled=state.finalized||submissionBusy||(button.dataset.target==="oral"&&!locked));
+  const recording=mediaRecorder?.state==="recording";
+  const editable=locked&&!state.finalized&&!submissionBusy&&!restoring;
+  const supported=!!(window.isSecureContext&&navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
+  $("#secureContextMessage").classList.toggle("hidden",supported);
+  $("#startRecordBtn").disabled=!editable||!supported||!!oralBlob||recording||recordingStarting||oralProcessing;
+  $("#stopRecordBtn").disabled=!recording;
+  $("#deleteRecordBtn").disabled=!editable||!oralBlob||recording||recordingStarting||oralProcessing;
+  $("#oralUpload").disabled=!editable||recording||recordingStarting||oralProcessing;
+  $("#downloadOralBtn").disabled=!oralBlob||recording||oralProcessing;
+  $("#submitBtn").disabled=!editable||!oralValid||recording||recordingStarting||oralProcessing;
+  $("#writtenLockInfo").textContent=state.finalized?"Responses finalized. The oral recording is locked.":locked?"Written section completed. Oral recording is now enabled.":"The written section must be completed before recording is enabled.";
+  if(locked){$("#timerText").textContent="COMPLETED";$("#timer").classList.remove("warning","danger");}
+  for(const id of ["audio1","audio2"])updateAudioStatus(id);
+}
 function startTimer(){
-  if(!state.started||state.submitted)return;clearInterval(timerHandle);timerHandle=setInterval(updateTimer,1000);updateTimer();
+  clearInterval(timerHandle);if(!state.started||state.writtenLocked||state.finalized)return;
+  timerHandle=setInterval(updateTimer,1000);updateTimer();
 }
 function updateTimer(){
-  if(state.writtenLocked){$("#timerText").textContent="COMPLETED";return}
-  const end=new Date(state.startTime).getTime()+APP_CONFIG.durationMinutes*60000;const left=Math.max(0,end-Date.now());const m=Math.floor(left/60000),s=Math.floor(left%60000/1000);$("#timerText").textContent=String(m).padStart(2,"0")+":"+String(s).padStart(2,"0");const timer=$("#timer");timer.classList.toggle('warning',left<=10*60000&&left>5*60000);timer.classList.toggle('danger',left<=5*60000);if(left<=0){clearInterval(timerHandle);finishWritten(true)}}
+  if(state.writtenLocked||state.finalized){clearInterval(timerHandle);return;}
+  const end=Date.parse(state.startTime)+APP_CONFIG.durationMinutes*60000;
+  const left=Math.max(0,end-Date.now());$("#timerText").textContent=formatTime(Math.ceil(left/1000));
+  $("#timer").classList.toggle("warning",left<=600000&&left>300000);
+  $("#timer").classList.toggle("danger",left<=300000);
+  if(left===0){clearInterval(timerHandle);void finishWritten(true);}
+}
 async function finishWritten(auto=false){
+  if(state.writtenLocked||state.finalized)return;
+  if(!auto&&finishPending)return;
+  if(auto&&activeModal)activeModal(false);
   collectAnswers();
-  if(state.writtenLocked){navigate('oral');return}
-  const objectiveMissing=Object.keys(OBJECTIVE_KEY).filter(q=>!state.answers['q'+q]);
-  const transMissing=[26,27,28,29,30].filter(q=>!(state.answers['q'+q]||'').trim());
-  const wc=wordCount(state.answers.writingText||"");
-  let html=auto?"<p>The time allotted for the written section has ended. The responses have been locked.</p>":"<p>After you confirm, you will not be able to modify the written section.</p>";
-  html+=`<ul><li>Unanswered objective questions: <strong>${objectiveMissing.length}</strong></li><li>Unanswered open-ended translations: <strong>${transMissing.length}</strong></li><li>Written Production: <strong>${wc} words</strong></li></ul>`;
-  const ok=auto?true:await openModal("Finish written section",html,{confirmText:"Finish and continue"});if(!ok)return;
-  state.writtenLocked=true;state.writtenEndTime=nowIso();saveState();lockWrittenUI();navigate('oral',true);toast("The written section has been locked. Continue to the oral production section.");
+  if(!auto){
+    finishPending=true;
+    const missing=Object.keys(OBJECTIVE_KEY).filter(q=>!state.answers["q"+q]).length;
+    const trans=[26,27,28,29,30].filter(q=>!(state.answers["q"+q]||"").trim()).length;
+    const ok=await openModal("Finish written section",`<p>After you confirm, you will not be able to modify the written section.</p><ul><li>Unanswered objective questions: <strong>${missing}</strong></li><li>Unanswered open-ended translations: <strong>${trans}</strong></li><li>Written Production: <strong>${wordCount(state.answers.writingText||"")} words</strong></li></ul>`,{confirmText:"Finish and continue"});
+    finishPending=false;if(!ok||state.writtenLocked||state.finalized)return;
+  }
+  collectAnswers();state.writtenLocked=true;
+  state.writtenEndTime=new Date(Math.min(Date.now(),Date.parse(state.startTime)+APP_CONFIG.durationMinutes*60000)).toISOString();
+  clearInterval(timerHandle);
+  for(const id of ["audio1","audio2"]){$("#"+id).pause();clearTimeout(cooldownHandles.get(id));}
+  audioPlaying=null;saveState();refreshControls();navigate("oral",true);
+  toast(auto?"Written time has ended. Your responses are locked. Continue with the oral response.":"The written section is locked. Continue with the oral response.");
 }
-function lockWrittenUI(){$("#testForm").classList.add('locked');$$('[data-written] input, [data-written] textarea, [data-written] button').forEach(el=>el.disabled=true);$$('.nav-btn').forEach(b=>{if(b.dataset.target!=='oral')b.disabled=true});$("#writtenLockInfo").innerHTML='<strong>Written section completed.</strong> Oral recording is now enabled.';$("#startRecordBtn").disabled=false;$("#submitBtn").disabled=!oralBlob;$("#timerText").textContent="COMPLETED";}
 function setupAudioPlayers(){
-  $$('.play-btn').forEach(btn=>{const id=btn.dataset.audio,audio=$('#'+id);audio.controls=false;btn.addEventListener('click',()=>playControlledAudio(id));audio.addEventListener('ended',()=>{btn.disabled=true;const cooldownEnd=Date.now()+APP_CONFIG.replayDelaySeconds*1000;state.audioCooldownUntil[id]=cooldownEnd;saveState();runCooldown(id,cooldownEnd)});updateAudioStatus(id)});
+  $$(".play-btn").forEach(button=>{
+    const id=button.dataset.audio,audio=$("#"+id);audio.controls=false;
+    button.addEventListener("click",()=>void playControlledAudio(id));
+    audio.addEventListener("ended",()=>{
+      if(audioPlaying===id)audioPlaying=null;
+      if(state.audioPlays[id]<APP_CONFIG.maxAudioPlays&&!state.writtenLocked){
+        state.audioCooldownUntil[id]=Date.now()+APP_CONFIG.replayDelaySeconds*1000;saveState();runCooldown(id);
+      }
+      for(const player of ["audio1","audio2"])updateAudioStatus(player);
+    });
+    audio.addEventListener("error",()=>{
+      if(audioPlaying===id)audioPlaying=null;
+      updateAudioStatus(id);toast("The listening audio could not be loaded. Notify the instructor if the problem continues.");
+    });
+  });
 }
-function playControlledAudio(id){
-  if(state.writtenLocked)return;const audio=$('#'+id),btn=$(`.play-btn[data-audio="${id}"]`);if(state.audioPlays[id]>=APP_CONFIG.maxAudioPlays)return;state.audioPlays[id]++;saveState();audio.currentTime=0;btn.disabled=true;audio.play().catch(()=>{state.audioPlays[id]--;saveState();btn.disabled=false;toast('The audio could not be played. Check your volume and browser permissions.')});updateAudioStatus(id);
+async function playControlledAudio(id){
+  if(state.writtenLocked||state.finalized||audioPlaying||!Object.hasOwn(state.audioPlays,id))return;
+  if(state.audioPlays[id]>=APP_CONFIG.maxAudioPlays||Date.now()<state.audioCooldownUntil[id])return;
+  const audio=$("#"+id),previous=state.audioPlays[id];audioPlaying=id;state.audioPlays[id]++;
+  saveState();for(const player of ["audio1","audio2"])updateAudioStatus(player);
+  try{audio.currentTime=0;await audio.play();}
+  catch(error){
+    if(audioPlaying===id)audioPlaying=null;state.audioPlays[id]=previous;saveState();
+    toast("The audio could not be played. Check the volume and browser permissions, then try again.");
+    for(const player of ["audio1","audio2"])updateAudioStatus(player);
+  }
 }
-function runCooldown(id,end){const bar=$('#cooldown-'+id);const tick=()=>{const remain=end-Date.now();const pct=Math.max(0,Math.min(100,100-remain/(APP_CONFIG.replayDelaySeconds*1000)*100));bar.style.width=pct+'%';if(remain<=0){bar.style.width='100%';updateAudioStatus(id);return}setTimeout(tick,250)};tick()}
-function updateAudioStatus(id){const plays=state.audioPlays[id]||0,remaining=APP_CONFIG.maxAudioPlays-plays,btn=$(`.play-btn[data-audio="${id}"]`),status=$('#status-'+id),cool=state.audioCooldownUntil[id]||0;if(plays>=APP_CONFIG.maxAudioPlays){btn.disabled=true;status.textContent='Playback limit reached.';return}if(Date.now()<cool){btn.disabled=true;status.textContent=`Available playbacks: ${remaining}. Please wait before continuing.`;runCooldown(id,cool);return}btn.disabled=state.writtenLocked;status.textContent=`Available playbacks: ${remaining}`;}
-function openDb(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,1);req.onupgradeneeded=()=>req.result.createObjectStore(DB_STORE);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
-async function saveOralBlob(blob){const db=await openDb();return new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).put(blob,'oral');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}
-async function loadOralBlob(){try{const db=await openDb();return await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readonly');const req=tx.objectStore(DB_STORE).get('oral');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error)})}catch(e){return null}}
-async function deleteOralBlob(){try{const db=await openDb();return await new Promise((resolve,reject)=>{const tx=db.transaction(DB_STORE,'readwrite');tx.objectStore(DB_STORE).delete('oral');tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error)})}catch(e){}}
-function chooseMime(){const types=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'];return types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t))||''}
-async function setupRecorder(){
-  oralBlob=await loadOralBlob();if(oralBlob)showOralPreview(oralBlob);
-  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){$('#secureContextMessage').classList.remove('hidden');$('#startRecordBtn').disabled=true}
-  $('#startRecordBtn').addEventListener('click',startRecording);$('#stopRecordBtn').addEventListener('click',stopRecording);$('#deleteRecordBtn').addEventListener('click',deleteRecording);$('#oralUpload').addEventListener('change',handleOralUpload);
+function runCooldown(id){
+  clearTimeout(cooldownHandles.get(id));
+  const tick=()=>{
+    const remaining=(state.audioCooldownUntil[id]||0)-Date.now();
+    $("#cooldown-"+id).style.width=Math.min(100,Math.max(0,100-remaining/(APP_CONFIG.replayDelaySeconds*1000)*100))+"%";
+    updateAudioStatus(id);
+    if(remaining>0&&!state.writtenLocked)cooldownHandles.set(id,setTimeout(tick,250));
+  };tick();
+}
+function updateAudioStatus(id){
+  const button=$(`.play-btn[data-audio="${id}"]`);if(!button)return;
+  const plays=state.audioPlays[id]||0,remaining=APP_CONFIG.maxAudioPlays-plays;
+  const cooldown=(state.audioCooldownUntil[id]||0)-Date.now();
+  button.disabled=state.writtenLocked||state.finalized||remaining<=0||cooldown>0||!!audioPlaying;
+  $("#status-"+id).textContent=state.writtenLocked?"Written section completed.":audioPlaying===id?`Playing. Available playbacks after this one: ${remaining}`:remaining<=0?"Playback limit reached.":cooldown>0?`Available playbacks: ${remaining}. Wait ${Math.ceil(cooldown/1000)} seconds.`:`Available playbacks: ${remaining}`;
+}
+function openDb(){
+  if(dbPromise)return dbPromise;
+  dbPromise=new Promise((resolve,reject)=>{
+    if(!globalThis.indexedDB){reject(new Error("Browser storage is unavailable"));return;}
+    let settled=false;
+    const timeout=setTimeout(()=>fail(new Error("Storage did not become available")),5000);
+    const fail=error=>{if(settled)return;settled=true;clearTimeout(timeout);reject(error);};
+    const request=indexedDB.open(DB_NAME,1);
+    request.onupgradeneeded=()=>{
+      for(const name of [DB_STORE,PAYLOAD_STORE])if(!request.result.objectStoreNames.contains(name))request.result.createObjectStore(name);
+    };
+    request.onerror=()=>fail(request.error);request.onblocked=()=>fail(new Error("Storage is busy in another tab"));
+    request.onsuccess=()=>{
+      if(settled){request.result.close();return;}settled=true;clearTimeout(timeout);
+      request.result.onversionchange=()=>{request.result.close();dbPromise=null;};resolve(request.result);
+    };
+  }).catch(error=>{dbPromise=null;throw error;});
+  return dbPromise;
+}
+async function transactDb(store,mode,operation){
+  const db=await openDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction(store,mode);let result;
+    const request=operation(tx.objectStore(store));
+    request.onsuccess=()=>{result=request.result;};
+    tx.oncomplete=()=>resolve(result??null);tx.onerror=()=>reject(tx.error||request.error||new Error("Storage failed"));
+    tx.onabort=()=>reject(tx.error||new Error("Storage operation was cancelled"));
+  });
+}
+const readDb=(store,id)=>transactDb(store,"readonly",objects=>objects.get(id));
+const writeDb=(store,id,value)=>transactDb(store,"readwrite",objects=>objects.put(value,id));
+const removeDb=(store,id)=>transactDb(store,"readwrite",objects=>objects.delete(id));
+const saveOralBlob=(blob,meta)=>writeDb(DB_STORE,state.submissionId,{blob,meta});
+function chooseMime(){
+  if(!window.MediaRecorder)return "";
+  return ["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg;codecs=opus"].find(type=>MediaRecorder.isTypeSupported(type))||"";
+}
+function isOralDurationValid(duration){
+  return Number.isFinite(duration)&&Math.round(duration)>=APP_CONFIG.minOralSeconds&&Math.round(duration)<=APP_CONFIG.maxOralSeconds;
+}
+function probeAudio(blob,durationHint=null){
+  return new Promise((resolve,reject)=>{
+    const audio=new Audio(),url=URL.createObjectURL(blob);let settled=false,seeking=false;
+    const timeout=setTimeout(()=>finish(new Error("The audio could not be read. Try another audio format.")),12000);
+    const finish=(error,duration)=>{
+      if(settled)return;settled=true;clearTimeout(timeout);audio.onloadedmetadata=null;audio.ondurationchange=null;
+      audio.ontimeupdate=null;audio.onerror=null;audio.pause();audio.removeAttribute("src");audio.load();URL.revokeObjectURL(url);
+      if(error)reject(error);else resolve(duration);
+    };
+    const check=()=>{
+      if(Number.isFinite(audio.duration)&&audio.duration>0){finish(null,audio.duration);return;}
+      if(Number.isFinite(durationHint)&&durationHint>0){finish(null,durationHint);return;}
+      // Some WebM recordings omit duration metadata; seeking forces its calculation.
+      if(!seeking&&audio.readyState>=1){seeking=true;try{audio.currentTime=1e9;}catch(error){finish(new Error("The duration could not be checked. Use another audio format."));}}
+    };
+    audio.preload="auto";audio.onloadedmetadata=check;audio.ondurationchange=check;audio.ontimeupdate=check;
+    audio.onerror=()=>finish(new Error("This file is not a playable audio recording. Choose another file."));
+    audio.src=url;audio.load();
+  });
+}
+function cleanupRecording(stream=mediaStream){
+  clearInterval(recordTimer);clearTimeout(recordStopHandle);recordTimer=null;recordStopHandle=null;
+  stream?.getTracks().forEach(track=>track.stop());if(stream===mediaStream)mediaStream=null;
+  $("#recordIndicator").classList.remove("recording");
 }
 async function startRecording(){
-  if(!state.writtenLocked)return;try{mediaStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});recordedChunks=[];const mime=chooseMime();mediaRecorder=new MediaRecorder(mediaStream,mime?{mimeType:mime}:undefined);mediaRecorder.ondataavailable=e=>{if(e.data.size)recordedChunks.push(e.data)};mediaRecorder.onstop=async()=>{oralBlob=new Blob(recordedChunks,{type:mediaRecorder.mimeType||'audio/webm'});state.oralAttempts=(state.oralAttempts||0)+1;state.oralMeta={type:oralBlob.type,size:oralBlob.size,durationSeconds:Math.round((Date.now()-recordStartedAt)/1000),source:'recorder'};saveState();await saveOralBlob(oralBlob);showOralPreview(oralBlob);mediaStream?.getTracks().forEach(t=>t.stop());clearInterval(recordTimer);$('#recordIndicator').classList.remove('recording');$('#recordStatus').textContent='Recording ready';$('#startRecordBtn').disabled=true;$('#stopRecordBtn').disabled=true;$('#deleteRecordBtn').disabled=false;$('#submitBtn').disabled=false;updateProgress()};mediaRecorder.start(500);recordStartedAt=Date.now();$('#recordIndicator').classList.add('recording');$('#recordStatus').textContent='Recording';$('#startRecordBtn').disabled=true;$('#stopRecordBtn').disabled=false;$('#deleteRecordBtn').disabled=true;recordTimer=setInterval(updateRecordTime,500);updateRecordTime()}catch(e){toast('The microphone could not be accessed. Use the alternative file-upload option.');console.error(e)}}
-function updateRecordTime(){const sec=Math.floor((Date.now()-recordStartedAt)/1000);$('#recordTime').textContent=String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');if(sec>=210&&mediaRecorder?.state==='recording')stopRecording()}
-function stopRecording(){if(mediaRecorder?.state==='recording')mediaRecorder.stop()}
-async function deleteRecording(){if(!(await openModal('Delete recording','<p>You will be able to make a new recording. This action cannot be undone.</p>',{confirmText:'Delete'})))return;oralBlob=null;state.oralMeta=null;saveState();await deleteOralBlob();const p=$('#oralPreview');if(p.src)URL.revokeObjectURL(p.src);p.removeAttribute('src');p.classList.add('hidden');$('#recordStatus').textContent='No recording';$('#recordTime').textContent='00:00';$('#startRecordBtn').disabled=!state.writtenLocked;$('#deleteRecordBtn').disabled=true;$('#submitBtn').disabled=true;$('#oralUpload').value='';updateProgress()}
-async function handleOralUpload(e){const file=e.target.files[0];if(!file)return;if(file.size>APP_CONFIG.maxOralBytes){toast('The file exceeds the recommended maximum size of 12 MB.');e.target.value='';return}oralBlob=file;state.oralAttempts=(state.oralAttempts||0)+1;state.oralMeta={type:file.type||'audio/mpeg',size:file.size,durationSeconds:null,source:'upload',originalName:file.name};saveState();await saveOralBlob(file);showOralPreview(file);$('#recordStatus').textContent='File uploaded';$('#deleteRecordBtn').disabled=false;$('#submitBtn').disabled=!state.writtenLocked;updateProgress()}
-function showOralPreview(blob){const p=$('#oralPreview');if(p.src)URL.revokeObjectURL(p.src);p.src=URL.createObjectURL(blob);p.classList.remove('hidden');$('#recordStatus').textContent='Recording restored';$('#deleteRecordBtn').disabled=false;$('#submitBtn').disabled=!state.writtenLocked;}
-function scoreObjective(){const sectionDefs={listening:[1,2,3,4,5,6,7,8,9,10],reading:[11,12,13,14,15],language:[16,17,18,19,20,21,22,23,24,25],mediation:[31,32,33,34,35],research:[36,37,38,39,40]};const sections={};let total=0;for(const [name,qs] of Object.entries(sectionDefs)){let s=0;qs.forEach(q=>{if(state.answers['q'+q]===OBJECTIVE_KEY[q])s+=POINTS[q]});sections[name]=s;total+=s}return {total,sections}}
-function blobToDataURL(blob){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=()=>reject(r.error);r.readAsDataURL(blob)})}
-async function buildPayload(){collectAnswers();const score=scoreObjective();const audioDataUrl=oralBlob?await blobToDataURL(oralBlob):null;return {app:{name:'Final Diagnostic Test',course:'English and Translation Readiness I',courseCode:'1301185',period:'2026-2',version:APP_CONFIG.appVersion},submission:{id:state.submissionId,startTime:state.startTime,writtenEndTime:state.writtenEndTime,submittedAt:nowIso(),durationWrittenSeconds:Math.round((new Date(state.writtenEndTime||Date.now())-new Date(state.startTime))/1000)},identity:state.identity,answers:state.answers,scores:{objectiveTotal:score.total,objectiveMaximum:60,sections:score.sections,manualPendingMaximum:40},process:{audioPlays:state.audioPlays,visibilityEvents:state.visibilityEvents,oralAttempts:state.oralAttempts},oral:{meta:state.oralMeta,dataUrl:audioDataUrl},client:{userAgent:navigator.userAgent,language:navigator.language,screen:`${screen.width}x${screen.height}`,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone}}}
-async function sendToSheets(payload){const url=APP_CONFIG.googleAppsScriptUrl.trim();if(!url)return {sent:false,reason:'not-configured'};try{await fetch(url,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(payload)});return {sent:true}}catch(e){return {sent:false,reason:'network',error:String(e)}}}
-async function submitTest(){
-  if(!state.writtenLocked){toast('Finish the written section first.');return}if(!oralBlob){toast('You must record or upload the oral production response.');return}
-  const ok=await openModal('Submit test','<p>Submission is final. Verify that the recording plays correctly and that your information is accurate.</p>',{confirmText:'Submit permanently'});if(!ok)return;
-  $('#submitBtn').disabled=true;$('#submissionStatus').textContent='Preparing responses and recording…';navigate('results',true);
-  try{finalPayload=await buildPayload();const result=await sendToSheets(finalPayload);state.submitted=true;state.submittedAt=finalPayload.submission.submittedAt;state.resultSummary={scores:finalPayload.scores,submission:finalPayload.submission,sendResult:result};saveState();renderResults(finalPayload,result);downloadJson(finalPayload,'backup_'+state.submissionId+'.json',false)}catch(e){console.error(e);$('#submissionStatus').className='submission-status error';$('#submissionStatus').textContent='An error occurred while preparing the submission. Download the local backup and notify the instructor.';$('#submitBtn').disabled=false}
+  if(!state.writtenLocked||state.finalized||submissionBusy||recordingStarting||oralProcessing||oralBlob||mediaRecorder?.state==="recording")return;
+  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast("Recording is unavailable here. Upload an audio file instead.");return;}
+  recordingStarting=true;refreshControls();const sessionId=state.submissionId;let stream=null;
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
+    if(state.finalized||state.submissionId!==sessionId){stream.getTracks().forEach(track=>track.stop());return;}
+    mediaStream=stream;const mime=chooseMime(),recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
+    mediaRecorder=recorder;
+    recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
+    recorder.onerror=()=>{
+      cleanupRecording(stream);$("#recordStatus").textContent="Recording interrupted";
+      toast("Recording was interrupted. Try again or upload an audio file.");refreshControls();
+    };
+    recorder.onstop=async()=>{
+      const duration=(performance.now()-recordStartedAt)/1000;
+      const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
+      oralProcessing=true;cleanupRecording(stream);$("#recordStatus").textContent="Checking recording…";refreshControls();
+      try{
+        if(state.submissionId!==sessionId||state.finalized)return;
+        if(!blob.size)throw new Error("The recording is empty. Please record again.");
+        if(blob.size>APP_CONFIG.maxOralBytes)throw new Error("The recording exceeds 12 MB. Use a smaller audio file.");
+        const measured=await probeAudio(blob,duration);
+        await commitOralResponse(blob,{type:blob.type,size:blob.size,durationSeconds:Math.round(measured),source:"recorder"});
+      }catch(error){$("#recordStatus").textContent="Recording could not be prepared";toast(error.message||"Please record again.");}
+      finally{oralProcessing=false;refreshControls();updateProgress();}
+    };
+    recordStartedAt=performance.now();recorder.start(500);$("#recordIndicator").classList.add("recording");
+    $("#recordStatus").textContent="Recording";$("#oralValidation").textContent="Speak for 2–3 minutes. Recording stops at 3 minutes.";
+    recordTimer=setInterval(updateRecordTime,250);recordStopHandle=setTimeout(stopRecording,APP_CONFIG.maxOralSeconds*1000);updateRecordTime();
+  }catch(error){cleanupRecording(stream);toast("The microphone could not be accessed. Use the alternative file-upload option.");}
+  finally{recordingStarting=false;refreshControls();}
 }
-function renderResults(payload,result){const s=payload.scores;$('#objectiveScore').textContent=APP_CONFIG.showObjectiveScoreToStudent?s.objectiveTotal:'Recorded';$('#submissionCode').textContent=state.submissionId.slice(0,8).toUpperCase();const labels={listening:'Listening Comprehension / 10',reading:'Reading Comprehension / 10',language:'Language Use / 20',mediation:'Objective Mediation / 10',research:'Research Readiness / 10'};$('#sectionScores').innerHTML=Object.entries(s.sections).map(([k,v])=>`<div class="score-card"><strong>${APP_CONFIG.showObjectiveScoreToStudent?v:'—'}</strong><span>${labels[k]}</span></div>`).join('');const box=$('#submissionStatus');if(result.sent){box.className='submission-status';box.innerHTML='<strong>Submission completed.</strong> The response was sent to the configured receiver. Keep the downloaded backup.'}else if(result.reason==='not-configured'){box.className='submission-status pending';box.innerHTML='<strong>Local backup generated.</strong> This copy of the application does not have a Google Apps Script URL configured. Submit the JSON file to the instructor.'}else{box.className='submission-status error';box.innerHTML='<strong>Remote submission could not be confirmed.</strong> Keep and submit the downloaded JSON backup.'}navigate('results',true)}
-function renderSavedResults(){if(!state.resultSummary)return;const payload={scores:state.resultSummary.scores,submission:state.resultSummary.submission};const result=state.resultSummary.sendResult||{sent:false,reason:'unknown'};const s=payload.scores;$('#objectiveScore').textContent=APP_CONFIG.showObjectiveScoreToStudent?s.objectiveTotal:'Recorded';$('#submissionCode').textContent=(state.submissionId||'').slice(0,8).toUpperCase();const labels={listening:'Listening Comprehension / 10',reading:'Reading Comprehension / 10',language:'Language Use / 20',mediation:'Objective Mediation / 10',research:'Research Readiness / 10'};$('#sectionScores').innerHTML=Object.entries(s.sections||{}).map(([k,v])=>`<div class="score-card"><strong>${APP_CONFIG.showObjectiveScoreToStudent?v:'—'}</strong><span>${labels[k]}</span></div>`).join('');const box=$('#submissionStatus');box.className=result.sent?'submission-status':'submission-status pending';box.innerHTML=result.sent?'<strong>Test submitted.</strong> This is the local copy of the receipt.':'<strong>Test saved locally.</strong> Keep the downloaded backup.';}
-function downloadJson(payload,filename,notify=true){const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});downloadBlob(blob,filename);if(notify)toast('JSON backup downloaded.')}
-function csvCell(v){const s=String(v??'').replace(/"/g,'""');return `"${s}"`}
-function downloadCsv(){if(!finalPayload)return;const p=finalPayload,s=p.scores.sections;const rows=[['submission_id','student_name','document','group','email','objective_60','listening_10','reading_10','language_20','mediation_10','research_10','writing_words','submitted_at'],[p.submission.id,p.identity.studentName,p.identity.documentId,p.identity.group,p.identity.email,p.scores.objectiveTotal,s.listening,s.reading,s.language,s.mediation,s.research,wordCount(p.answers.writingText||''),p.submission.submittedAt]];downloadBlob(new Blob([rows.map(r=>r.map(csvCell).join(',')).join('\n')],{type:'text/csv;charset=utf-8'}),'summary_'+p.submission.id+'.csv')}
-function downloadBlob(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function updateRecordTime(){
+  if(recordStartedAt===null)return;const elapsed=(performance.now()-recordStartedAt)/1000;
+  $("#recordTime").textContent=formatTime(elapsed);
+  if(elapsed>=APP_CONFIG.maxOralSeconds&&mediaRecorder?.state==="recording")stopRecording();
+}
+function stopRecording(){
+  if(mediaRecorder?.state==="recording"){try{mediaRecorder.stop();}catch(error){cleanupRecording();refreshControls();}}
+}
+async function commitOralResponse(blob,meta){
+  oralBlob=blob;state.oralAttempts++;state.oralMeta={...meta,id:uuid()};
+  oralValid=isOralDurationValid(meta.durationSeconds);saveState();showOralPreview(blob);
+  try{await saveOralBlob(blob,state.oralMeta);}
+  catch(error){persistenceWarning("The recording is available in this tab but could not be saved for reopening. Download the recording or finish and download the JSON backup before closing this tab.");}
+  refreshControls();updateProgress();
+}
+function showOralPreview(blob){
+  const preview=$("#oralPreview");if(preview.src.startsWith("blob:"))URL.revokeObjectURL(preview.src);
+  preview.src=URL.createObjectURL(blob);preview.classList.remove("hidden");
+  $("#recordTime").textContent=formatTime(state.oralMeta?.durationSeconds||0);
+  $("#recordStatus").textContent=oralValid?"Recording ready":"Recording needs adjustment";
+  $("#oralValidation").textContent=oralValid?"Duration requirement met. Listen to the recording before submitting.":"The audio must last 2–3 minutes. Download this recording if needed, then delete it and record again.";
+}
+async function deleteRecording(){
+  if(state.finalized||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
+  const ok=await openModal("Delete recording","<p>You will be able to record again. Download this recording first if you want to keep it.</p>",{confirmText:"Delete"});
+  if(!ok||state.finalized)return;
+  oralBlob=null;oralValid=false;state.oralMeta=null;saveState();
+  const preview=$("#oralPreview");if(preview.src.startsWith("blob:"))URL.revokeObjectURL(preview.src);
+  preview.removeAttribute("src");preview.load();preview.classList.add("hidden");$("#oralUpload").value="";
+  $("#recordStatus").textContent="No recording";$("#recordTime").textContent="00:00";$("#oralValidation").textContent="Required duration: 2–3 minutes.";
+  try{await removeDb(DB_STORE,state.submissionId);}catch(error){/* The cleared metadata prevents restoring a deleted blob. */}
+  refreshControls();updateProgress();
+}
+async function handleOralUpload(event){
+  const input=event.target,file=input.files?.[0];
+  if(!file)return;
+  if(!state.writtenLocked||state.finalized||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording"){input.value="";return;}
+  oralProcessing=true;refreshControls();
+  try{
+    if(!file.size)throw new Error("The selected file is empty.");
+    if(file.size>APP_CONFIG.maxOralBytes)throw new Error("The file exceeds the maximum size of 12 MB.");
+    if(file.type&&!file.type.startsWith("audio/")&&file.type!=="application/ogg")throw new Error("Select an audio recording, such as MP3, M4A, WAV, OGG, or WebM.");
+    const duration=await probeAudio(file);
+    if(!isOralDurationValid(duration))throw new Error("The uploaded recording must last 2–3 minutes.");
+    if(state.finalized)return;
+    await commitOralResponse(file,{type:file.type||"application/octet-stream",size:file.size,durationSeconds:Math.round(duration),source:"upload",originalName:file.name});
+  }catch(error){toast(error.message||"The audio file could not be opened.");}
+  finally{input.value="";oralProcessing=false;refreshControls();}
+}
+function downloadOral(){
+  if(!oralBlob)return;const type=oralBlob.type.split(";")[0],extensions={"audio/webm":"webm","video/webm":"webm","audio/mp4":"m4a","video/mp4":"m4a","audio/ogg":"ogg","application/ogg":"ogg","audio/mpeg":"mp3","audio/wav":"wav","audio/x-wav":"wav"};
+  const original=state.oralMeta?.originalName,extension=original?.match(/\.([a-zA-Z0-9]{1,8})$/)?.[1]||extensions[type]||"audio";
+  downloadBlob(oralBlob,"oral_"+state.submissionId+"."+extension);
+}
+function scoreObjective(){
+  const defs={listening:[1,2,3,4,5,6,7,8,9,10],reading:[11,12,13,14,15],language:[16,17,18,19,20,21,22,23,24,25],mediation:[31,32,33,34,35],research:[36,37,38,39,40]};
+  const sections={};let total=0;
+  for(const [section,questions] of Object.entries(defs)){
+    const score=questions.reduce((sum,q)=>sum+(state.answers["q"+q]===OBJECTIVE_KEY[q]?POINTS[q]:0),0);
+    sections[section]=score;total+=score;
+  }return {total,sections};
+}
+function blobToDataURL(blob){
+  return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error||new Error("The audio backup could not be prepared"));reader.readAsDataURL(blob);});
+}
+function dataUrlToBlob(url){
+  const match=/^data:([^;,]*)(?:;[^,]*)?;base64,([\s\S]+)$/.exec(url);if(!match)throw new Error("Invalid audio backup");
+  const binary=atob(match[2]),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return new Blob([bytes],{type:match[1]||"application/octet-stream"});
+}
+async function buildPayload({allowMissingAudio=false}={}){
+  collectAnswers();if(!oralBlob&&!allowMissingAudio)throw new Error("The oral recording could not be restored. Download your backup and notify the instructor.");
+  const score=scoreObjective(),audioDataUrl=oralBlob?await blobToDataURL(oralBlob):null;
+  return {
+    app:{name:"Final Diagnostic Test",course:"English and Translation Readiness I",courseCode:"1301185",period:"2026-2",version:APP_CONFIG.appVersion},
+    submission:{id:state.submissionId,startTime:state.startTime,writtenEndTime:state.writtenEndTime,submittedAt:state.submittedAt||nowIso(),durationWrittenSeconds:Math.max(0,Math.round((Date.parse(state.writtenEndTime||nowIso())-Date.parse(state.startTime))/1000))},
+    identity:{...state.identity},answers:{...state.answers},
+    scores:{objectiveTotal:score.total,objectiveMaximum:60,sections:score.sections,manualPendingMaximum:40},
+    process:{audioPlays:{...state.audioPlays},visibilityEvents:state.visibilityEvents.map(e=>({...e})),oralAttempts:state.oralAttempts},
+    oral:{meta:state.oralMeta?{...state.oralMeta}:null,dataUrl:audioDataUrl,...(!audioDataUrl?{recoveryWarning:"Audio unavailable in this recovered copy; attach the separately downloaded recording."}:{})},
+    client:{userAgent:navigator.userAgent,language:navigator.language,screen:`${screen.width}x${screen.height}`,timezone:Intl.DateTimeFormat().resolvedOptions().timeZone}
+  };
+}
+async function getFinalPayload(){
+  if(finalPayload)return finalPayload;
+  try{const saved=await readDb(PAYLOAD_STORE,state.submissionId);if(saved?.submission?.id===state.submissionId){finalPayload=saved;return saved;}}catch(error){/* Reconstruct from the saved answers and recording. */}
+  if(!state.finalized)throw new Error("Finalize the test before downloading the receipt.");
+  finalPayload=await buildPayload({allowMissingAudio:true});return finalPayload;
+}
+async function sendToSheets(payload){
+  const url=APP_CONFIG.googleAppsScriptUrl.trim();
+  if(!url)return {sent:false,confirmed:false,status:"not-configured",reason:"not-configured"};
+  if(!/^https:\/\//i.test(url))return {sent:false,confirmed:false,status:"error",reason:"invalid-url"};
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),APP_CONFIG.requestTimeoutMs);
+  try{
+    const response=await fetch(url,{method:"POST",mode:"cors",redirect:"follow",credentials:"omit",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(payload),signal:controller.signal});
+    if(!response.ok)return {sent:false,confirmed:false,status:"error",reason:"http",httpStatus:response.status};
+    let receipt;try{receipt=JSON.parse(await response.text());}catch(error){return {sent:false,confirmed:false,status:"unconfirmed",reason:"unreadable-receipt"};}
+    const accepted=receipt?.ok===true||receipt?.success===true||receipt?.status==="success";
+    const receiptId=receipt?.submissionId??receipt?.submission?.id??receipt?.id;
+    if(accepted&&receiptId===payload.submission.id)return {sent:true,confirmed:true,status:"confirmed",confirmedAt:nowIso()};
+    if(receipt?.ok===false||receipt?.success===false||receipt?.status==="error")return {sent:false,confirmed:false,status:"error",reason:"receiver-rejected"};
+    return {sent:false,confirmed:false,status:"unconfirmed",reason:"missing-or-mismatched-receipt"};
+  }catch(error){return {sent:false,confirmed:false,status:"unconfirmed",reason:error.name==="AbortError"?"timeout":"network-or-cors"};}
+  finally{clearTimeout(timeout);}
+}
+async function submitTest(){
+  if(state.finalized||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
+  if(!state.writtenLocked){toast("Finish the written section first.");return;}
+  if(!oralBlob||!oralValid){toast("Provide a playable oral recording lasting 2–3 minutes.");return;}
+  submissionBusy=true;refreshControls();
+  const ok=await openModal("Submit test","<p>Your answers and recording will be locked. Listen to the recording and verify your information before confirming.</p>",{confirmText:"Finalize and send"});
+  if(!ok){submissionBusy=false;refreshControls();return;}
+  try{
+    finalPayload=await buildPayload();
+    try{await writeDb(PAYLOAD_STORE,state.submissionId,finalPayload);}
+    catch(error){persistenceWarning("The finalized backup could not be saved for reopening. Download the JSON backup before closing this tab.");}
+    state.finalized=true;state.submittedAt=finalPayload.submission.submittedAt;
+    state.resultSummary={scores:finalPayload.scores,submission:finalPayload.submission,sendResult:{sent:false,confirmed:false,status:"sending"}};
+    saveState();refreshControls();renderResults(finalPayload,state.resultSummary.sendResult);navigate("results",true);
+    // Generate a backup even when the receiver is slow or unavailable.
+    downloadJson(finalPayload,"backup_"+state.submissionId+".json",false);
+    await deliverFinalPayload(finalPayload);
+  }catch(error){
+    toast(error.message||"The submission could not be prepared. Keep this tab open and try again.");
+    if(state.finalized)renderSavedResults();
+  }finally{submissionBusy=false;refreshControls();updateRetryButton();}
+}
+async function deliverFinalPayload(payload){
+  const result=await sendToSheets(payload);
+  state.submitted=result.confirmed===true;
+  state.resultSummary={scores:payload.scores,submission:payload.submission,sendResult:result};
+  saveState();renderResults(payload,result);
+}
+async function retrySubmission(){
+  if(!state.finalized||state.submitted||submissionBusy)return;
+  submissionBusy=true;refreshControls();updateRetryButton();
+  try{
+    const payload=await getFinalPayload();if(!payload.oral?.dataUrl)throw new Error("The oral recording is missing from this recovered copy. Submit your previously downloaded backup to the instructor.");
+    renderResults(payload,{sent:false,confirmed:false,status:"sending"});await deliverFinalPayload(payload);
+  }catch(error){toast(error.message||"Delivery could not be retried. Download your backup and notify the instructor.");renderSavedResults();}
+  finally{submissionBusy=false;refreshControls();updateRetryButton();}
+}
+function updateRetryButton(){
+  const retry=$("#retrySubmitBtn");retry.classList.toggle("hidden",!state.finalized||state.submitted||!APP_CONFIG.googleAppsScriptUrl.trim());
+  retry.disabled=submissionBusy||restoring;retry.textContent=submissionBusy?"Sending…":"Retry delivery";
+  $("#newSessionBtn").disabled=submissionBusy;
+}
+function renderResults(payload,result={}){
+  const scores=payload.scores;$("#objectiveScore").textContent=APP_CONFIG.showObjectiveScoreToStudent?scores.objectiveTotal:"Recorded";
+  $("#pendingScore").textContent=scores.manualPendingMaximum??40;
+  $("#submissionCode").textContent=state.submissionId.slice(0,8).toUpperCase();
+  const labels={listening:"Listening Comprehension / 10",reading:"Reading Comprehension / 10",language:"Language Use / 20",mediation:"Objective Mediation / 10",research:"Research Readiness / 10"};
+  $("#sectionScores").innerHTML=Object.entries(scores.sections||{}).map(([key,value])=>`<div class="score-card"><strong>${APP_CONFIG.showObjectiveScoreToStudent?Number(value):"—"}</strong><span>${labels[key]||"Section"}</span></div>`).join("");
+  const box=$("#submissionStatus");
+  if(result.confirmed){box.className="submission-status";box.innerHTML="<strong>Delivery confirmed.</strong> The receiver acknowledged this submission code. Keep your JSON backup.";}
+  else if(result.status==="sending"){box.className="submission-status pending";box.textContent="Your responses are finalized. Sending to the receiver… You can download your backup now.";}
+  else if(result.status==="not-configured"){box.className="submission-status pending";box.innerHTML="<strong>Saved locally.</strong> Remote delivery is not configured. Download the JSON backup and submit it to the instructor.";}
+  else if(result.status==="error"){box.className="submission-status error";box.innerHTML="<strong>Delivery was not confirmed.</strong> The receiver reported an error. Download your JSON backup and retry delivery or submit the backup to the instructor.";}
+  else {box.className="submission-status pending";box.innerHTML="<strong>Receipt pending.</strong> Your responses are finalized, but remote receipt could not be verified. Keep the JSON backup. You can retry delivery or submit the backup to the instructor.";}
+  updateRetryButton();
+}
+function renderSavedResults(){
+  if(state.resultSummary?.scores){
+    let result=state.resultSummary.sendResult||{};
+    if(result.status==="sending")result={sent:false,confirmed:false,status:"unconfirmed",reason:"interrupted"};
+    renderResults({scores:state.resultSummary.scores},result);
+  }else{
+    const score=scoreObjective();renderResults({scores:{objectiveTotal:score.total,sections:score.sections,manualPendingMaximum:40}},{});
+  }
+}
+function downloadJson(payload,filename,notify=true){
+  downloadBlob(new Blob([JSON.stringify(payload,null,2)],{type:"application/json"}),filename);
+  if(notify)toast("JSON backup downloaded.");
+}
+async function downloadFinalJson(){
+  try{const payload=await getFinalPayload();downloadJson(payload,"backup_"+state.submissionId+".json");if(!payload.oral?.dataUrl)toast("This recovered backup has no audio. Attach your separately downloaded recording.");}
+  catch(error){toast(error.message||"The backup could not be prepared.");}
+}
+function csvCell(value){
+  let text=String(value??"");if(/^[\s\uFEFF]*[=+\-@]/u.test(text))text="'"+text;
+  return '"'+text.replace(/"/g,'""')+'"';
+}
+async function downloadCsv(){
+  try{
+    const p=await getFinalPayload(),s=p.scores.sections;
+    const rows=[["submission_id","student_name","document","group","email","professor","objective_60","listening_10","reading_10","language_20","mediation_10","research_10","writing_words","submitted_at","delivery_confirmed"],
+      [p.submission.id,p.identity.studentName,p.identity.documentId,p.identity.group,p.identity.email,p.identity.teacher,p.scores.objectiveTotal,s.listening,s.reading,s.language,s.mediation,s.research,wordCount(p.answers.writingText||""),p.submission.submittedAt,state.submitted?"yes":"no"]];
+    downloadBlob(new Blob(["\uFEFF"+rows.map(row=>row.map(csvCell).join(",")).join("\r\n")],{type:"text/csv;charset=utf-8"}),"summary_"+p.submission.id+".csv");
+  }catch(error){toast(error.message||"The CSV summary could not be prepared.");}
+}
+function downloadBlob(blob,name){
+  const anchor=document.createElement("a"),url=URL.createObjectURL(blob);anchor.href=url;anchor.download=name;
+  document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+async function clearSession(){
+  if(submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
+  const oldId=state.submissionId;
+  try{localStorage.removeItem(STORAGE_KEY);}catch(error){persistenceWarning("The saved session could not be cleared. Use a separate browser profile for a new student.");return;}
+  identityReady=false;cleanupRecording();clearInterval(timerHandle);
+  // Reset memory before reloading so beforeunload cannot recreate the old session.
+  state=freshState();oralBlob=null;oralValid=false;finalPayload=null;
+  if(oldId){try{await removeDb(DB_STORE,oldId);await removeDb(PAYLOAD_STORE,oldId);}catch(error){/* Orphaned records are not reused by a new session ID. */}}
+  location.reload();
+}
+async function requestNewSession(){
+  if(submissionBusy)return;
+  const ok=await openModal("Start a new session","<p>Download the JSON backup before continuing. This will delete the responses and recording saved for this browser session.</p>",{confirmText:"Delete and start a new session"});
+  if(ok)await clearSession();
+}
+async function handleIdentitySubmit(event){
+  event.preventDefault();if(!identityReady||state.started)return;
+  const form=$("#identityForm");
+  for(const name of ["studentName","documentId","group"]){
+    const field=$("#"+name);field.setCustomValidity(field.value.trim()?"":"Please complete this field.");
+  }
+  if(!form.reportValidity())return;
+  state=freshState();state.submissionId=uuid();state.started=true;state.startTime=nowIso();
+  for(const name of ["studentName","documentId","email","group","teacher"])state.identity[name]=$("#"+name).value.trim();
+  identityReady=false;saveState();await showApp();
+}
 function bindEvents(){
-  $('#identityForm').addEventListener('submit',e=>{e.preventDefault();state.submissionId=uuid();state.started=true;state.startTime=nowIso();state.identity={studentName:$('#studentName').value.trim(),documentId:$('#documentId').value.trim(),email:$('#email').value.trim(),group:$('#group').value.trim(),teacher:$('#teacher').value.trim()};saveState();showApp()});
-  $('#testForm').addEventListener('change',collectAnswers);$('#testForm').addEventListener('input',e=>{if(e.target.id==='writingText')updateWordCounter();collectAnswers()});
-  $$('.next-btn').forEach(b=>b.addEventListener('click',nextSection));$$('.prev-btn').forEach(b=>b.addEventListener('click',prevSection));$('#finishWrittenBtn').addEventListener('click',()=>finishWritten(false));$('#submitBtn').addEventListener('click',submitTest);$('#downloadJsonBtn').addEventListener('click',()=>finalPayload&&downloadJson(finalPayload,'backup_'+state.submissionId+'.json'));$('#downloadCsvBtn').addEventListener('click',downloadCsv);$('#printBtn').addEventListener('click',()=>window.print());
-  document.addEventListener('visibilitychange',()=>{if(state.started&&!state.submitted&&document.hidden){state.visibilityEvents.push({at:nowIso(),type:'hidden'});saveState()}});
-  window.addEventListener('beforeunload',collectAnswers);
+  if(eventsBound)return;eventsBound=true;
+  $("#identityForm").addEventListener("submit",event=>void handleIdentitySubmit(event));
+  ["studentName","documentId","group"].forEach(name=>$("#"+name).addEventListener("input",()=>$("#"+name).setCustomValidity("")));
+  $("#testForm").addEventListener("submit",event=>event.preventDefault());
+  $("#testForm").addEventListener("input",event=>{if(event.target.id==="writingText")updateWordCounter();collectAnswers();});
+  $("#testForm").addEventListener("change",event=>{if(event.target.id!=="oralUpload")collectAnswers();});
+  $$(".next-btn").forEach(button=>button.addEventListener("click",nextSection));
+  $$(".prev-btn").forEach(button=>button.addEventListener("click",prevSection));
+  $("#finishWrittenBtn").addEventListener("click",()=>void finishWritten());
+  $("#startRecordBtn").addEventListener("click",()=>void startRecording());$("#stopRecordBtn").addEventListener("click",stopRecording);
+  $("#deleteRecordBtn").addEventListener("click",()=>void deleteRecording());$("#oralUpload").addEventListener("change",event=>void handleOralUpload(event));
+  $("#downloadOralBtn").addEventListener("click",downloadOral);$("#submitBtn").addEventListener("click",()=>void submitTest());
+  $("#retrySubmitBtn").addEventListener("click",()=>void retrySubmission());$("#downloadJsonBtn").addEventListener("click",()=>void downloadFinalJson());
+  $("#downloadCsvBtn").addEventListener("click",()=>void downloadCsv());$("#printBtn").addEventListener("click",()=>window.print());
+  $("#newSessionBtn").addEventListener("click",()=>void requestNewSession());
+  document.addEventListener("visibilitychange",()=>{
+    if(state.started&&!state.finalized){
+      if(document.hidden){collectAnswers();state.visibilityEvents.push({at:nowIso(),type:"hidden"});saveState();}
+      else if(!state.writtenLocked)updateTimer();
+    }
+  });
+  window.addEventListener("beforeunload",collectAnswers);
+  window.addEventListener("pagehide",()=>{collectAnswers();if(mediaRecorder?.state==="recording")stopRecording();});
+  setupAudioPlayers();
 }
 async function resumePrompt(){
-  loadState();bindEvents();if(state.started&&!state.submitted){const ok=await openModal('Existing session found',`<p>A test is currently in progress for <strong>${escapeHtml(state.identity.studentName||'student')}</strong>.</p><p>Would you like to continue it?</p>`,{confirmText:'Continue'});if(ok){showApp()}else{const reset=await openModal('Start a new test','<p>The locally saved responses from the previous session will be deleted.</p>',{confirmText:'Delete and start'});if(reset)clearSession()}}
-  else if(state.submitted){finalPayload=null;const ok=await openModal('Test already submitted',`<p>This session is marked as submitted with code <strong>${escapeHtml((state.submissionId||'').slice(0,8).toUpperCase())}</strong>.</p>`,{confirmText:'View receipt'});if(ok)showApp();else{const reset=await openModal('New session','<p>Would you like to delete the local session and start a new test?</p>',{confirmText:'Delete session'});if(reset)clearSession()}}
+  bindEvents();loadState();
+  if(!state.started){identityReady=true;$("#identityForm button[type=submit]").disabled=false;return;}
+  const finalized=state.finalized;
+  const ok=await openModal(finalized?"Saved submission found":"Existing session found",`<p>A saved ${finalized?"submission":"test"} belongs to <strong>${escapeHtml(state.identity.studentName||"student")}</strong>.</p>`,{confirmText:finalized?"View receipt":"Continue",cancelText:"New session"});
+  if(ok){await showApp();return;}
+  const reset=await openModal("Start a new session","<p>The saved responses and recording will be deleted. Keep a downloaded backup if you need them.</p>",{confirmText:"Delete and start"});
+  if(reset)await clearSession();else await showApp();
 }
-resumePrompt();
+resumePrompt().catch(error=>{
+  console.error(error);persistenceWarning("The application could not restore the session. Keep this tab open and notify the instructor.");
+});
+
 </script>
 </body>
 </html>
