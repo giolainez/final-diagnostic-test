@@ -46,6 +46,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 @media(max-width:580px){.hero{padding:12px}.brand-text strong{font-size:.88rem}.timer{flex-shrink:0}.consent{min-width:0}.record-indicator{flex-wrap:wrap}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
 @media print{#welcomeScreen,.topbar,.sidebar,.actions,.rec-controls,.upload-fallback,.footer-note,.modal-backdrop,.toast,#persistenceNotice{display:none!important}#app{display:block!important}#testForm>.section-view{display:none!important}#testForm>.section-view[data-section="results"]{display:block!important;page-break-after:auto}}
+
+.attempt-code{display:block;overflow-wrap:anywhere;font-size:.72rem;margin:10px 0}.sidebar-meta button{margin-top:10px;width:100%;font-size:.8rem}.resume-panel{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:22px}.resume-panel summary{cursor:pointer;font-weight:700}.resume-panel form{display:grid;gap:8px;margin:12px 0}.resume-panel input{width:100%;min-width:0;padding:10px;border:1px solid #bdc9c2;border-radius:10px}#submissionCode{font-size:1.05rem}
 </style>
 </head>
 <body>
@@ -64,6 +66,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
         <div class="info-chip"><strong>100 points</strong><span>Internal diagnostic profile</span></div>
       </div>
       <div class="notice warning"><strong>Test conditions</strong><small>Do not use dictionaries, machine translation tools, or AI assistants. Each audio recording may be played no more than twice.</small></div>
+      <div id="welcomeSessionNotice" class="notice warning hidden" role="status"></div>
       <form id="identityForm" class="form-grid" autocomplete="off">
         <div class="field full"><label for="studentName">Full name *</label><input id="studentName" name="studentName" required maxlength="120"></div>
         <div class="field"><label for="documentId">ID number *</label><input id="documentId" name="documentId" required maxlength="40" inputmode="numeric"></div>
@@ -73,6 +76,10 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
         <label class="consent full"><input id="consent" type="checkbox" required><span>I confirm that I will complete this test individually. I authorize the academic processing of my responses and oral recording. The application records the number of tab changes, but it does not collect information about other webpages.</span></label>
         <div class="field full"><button class="primary" type="submit" disabled>Start test</button></div>
       </form>
+      <details class="resume-panel"><summary>Resume a saved attempt on this computer</summary>
+        <form id="resumeAttemptForm"><label for="resumeAttemptCode">Complete attempt code</label><input id="resumeAttemptCode" name="resumeAttemptCode" maxlength="80" autocomplete="off" spellcheck="false" required><button id="resumeAttemptBtn" class="secondary" type="submit">Resume attempt</button></form>
+        <small>Use the code shown in your test or receipt. Saved attempts can be reopened only on the same browser profile.</small>
+      </details>
       <p class="footer-note">The results do not constitute an official CEFR certification. They are used to guide the instructional process for this course.</p>
     </div>
   </section>
@@ -91,7 +98,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     <div class="progress-label"><span>Progress</span><strong id="progressText">0 %</strong></div>
     <div id="progressTrack" class="progress-track" role="progressbar" aria-label="Test completion" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="progressFill" class="progress-fill"></div></div>
     <nav id="sectionNav" class="nav-list" aria-label="Test sections"></nav>
-    <div class="sidebar-meta"><strong id="studentBadge"></strong><br><span id="saveStatus">Local autosave active</span></div>
+    <div class="sidebar-meta"><strong id="studentBadge"></strong><br><span id="saveStatus">Local autosave active</span><br><span class="attempt-code">Attempt code: <strong id="attemptCodeBadge"></strong></span><button type="button" id="switchStudentBtn" class="ghost">Save and change student</button></div>
   </aside>
   <main class="main">
     <div id="persistenceNotice" class="notice warning hidden" role="status"></div>
@@ -217,7 +224,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
             <div class="score-card"><strong id="submissionCode">—</strong><span>Submission code</span></div>
           </div>
           <div id="sectionScores" class="summary-grid" style="margin-top:13px"></div>
-          <div class="actions"><button type="button" id="retrySubmitBtn" class="primary hidden">Retry delivery</button><button type="button" id="downloadJsonBtn" class="secondary">Download JSON backup</button><button type="button" id="downloadCsvBtn" class="secondary">Download CSV summary</button><button type="button" id="printBtn" class="ghost">Print receipt</button><button type="button" id="newSessionBtn" class="ghost">Start a new session</button></div>
+          <div class="actions"><button type="button" id="retrySubmitBtn" class="primary hidden">Retry delivery</button><button type="button" id="downloadJsonBtn" class="secondary">Download JSON backup</button><button type="button" id="downloadCsvBtn" class="secondary">Download CSV summary</button><button type="button" id="printBtn" class="ghost">Print receipt</button><button type="button" id="newSessionBtn" class="ghost">Next student</button></div>
           <p class="footer-note">Written production, open-ended translation, and oral production require instructor assessment using the corresponding rubrics.</p>
         </div>
       </section>
@@ -231,7 +238,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <script>
 "use strict";
 const APP_CONFIG = Object.freeze({
-  appVersion: "1.1.0",
+  appVersion: "1.2.0",
   durationMinutes: 80,
   maxAudioPlays: 2,
   replayDelaySeconds: 30,
@@ -272,7 +279,7 @@ const uuid = () => globalThis.crypto?.randomUUID?.() || "xxxxxxxx-xxxx-4xxx-yxxx
 });
 function freshState(){
   return {
-    schemaVersion:2, submissionId:null, started:false, startTime:null, writtenEndTime:null,
+    schemaVersion:3, submissionId:null, started:false, startTime:null, writtenEndTime:null,
     submittedAt:null, finalized:false, submitted:false, currentSection:"listening",
     writtenLocked:false, identity:{}, answers:{}, audioPlays:{audio1:0,audio2:0},
     audioCooldownUntil:{audio1:0,audio2:0}, visibilityEvents:[], oralAttempts:0,
@@ -285,6 +292,120 @@ let recordStartedAt=null, recordingStarting=false, oralProcessing=false, submiss
 let identityReady=false, eventsBound=false, finishPending=false, activeModal=null, toastHandle=null, restoring=false;
 let audioPlaying=null, dbPromise=null;
 const cooldownHandles=new Map();
+// Drafts have independent keys; the active pointer belongs only to this tab.
+const ATTEMPT_PREFIX=STORAGE_KEY+":attempt:";
+const ACTIVE_ATTEMPT_KEY=STORAGE_KEY+":active-tab";
+const ATTEMPT_LOCK_PREFIX=STORAGE_KEY+":lock:";
+const PAGE_OWNER_ID=uuid();
+const LEASE_MS=120000;
+let activeAttemptId=null,ownedAttemptId=null,sessionBlocked=false;
+let releaseBrowserLock=null,browserLockTask=null,leaseTimer=null,leaseMode=false;
+function validAttemptId(id){return typeof id==="string"&&/^[a-zA-Z0-9-]{12,80}$/.test(id);}
+function readActiveAttempt(){
+  try{const id=sessionStorage.getItem(ACTIVE_ATTEMPT_KEY);activeAttemptId=validAttemptId(id)?id:null;}catch(error){}
+  return activeAttemptId;
+}
+function setActiveAttempt(id){
+  activeAttemptId=validAttemptId(id)?id:null;
+  try{if(activeAttemptId)sessionStorage.setItem(ACTIVE_ATTEMPT_KEY,activeAttemptId);else sessionStorage.removeItem(ACTIVE_ATTEMPT_KEY);}
+  catch(error){persistenceWarning("This browser cannot remember the current tab. Keep your attempt code to reopen this test on this computer.");}
+}
+function migratePreviousDraft(){
+  // Archive version 1.1's single draft without opening it for a different student.
+  try{
+    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return;
+    const saved=JSON.parse(raw);
+    if(saved.started&&validAttemptId(saved.submissionId)&&!localStorage.getItem(ATTEMPT_PREFIX+saved.submissionId))localStorage.setItem(ATTEMPT_PREFIX+saved.submissionId,raw);
+  }catch(error){/* Existing downloads and older drafts are left untouched. */}
+}
+function readLease(id){
+  try{return JSON.parse(localStorage.getItem(ATTEMPT_LOCK_PREFIX+id)||"null");}catch(error){return null;}
+}
+function ownsAttempt(){
+  if(sessionBlocked||ownedAttemptId!==state.submissionId)return false;
+  if(!leaseMode)return true;
+  const lease=readLease(ownedAttemptId);
+  if(lease?.owner===PAGE_OWNER_ID)return true;
+  blockAttempt();return false;
+}
+function blockAttempt(){
+  if(sessionBlocked)return;sessionBlocked=true;clearInterval(timerHandle);clearInterval(leaseTimer);
+  if(mediaRecorder?.state==="recording")stopRecording();
+  persistenceWarning("This attempt is active in another tab. Continue there, or use Change student to start an independent attempt here.");
+  refreshControls();
+}
+function acquireLease(id){
+  const lease=readLease(id);
+  if(lease&&lease.owner!==PAGE_OWNER_ID&&lease.expiresAt>Date.now())return false;
+  try{
+    localStorage.setItem(ATTEMPT_LOCK_PREFIX+id,JSON.stringify({owner:PAGE_OWNER_ID,expiresAt:Date.now()+LEASE_MS}));
+    if(readLease(id)?.owner!==PAGE_OWNER_ID)return false;
+  }catch(error){return false;}
+  ownedAttemptId=id;sessionBlocked=false;leaseMode=true;
+  leaseTimer=setInterval(()=>{
+    const current=readLease(id);
+    if(current?.owner!==PAGE_OWNER_ID){blockAttempt();return;}
+    try{localStorage.setItem(ATTEMPT_LOCK_PREFIX+id,JSON.stringify({owner:PAGE_OWNER_ID,expiresAt:Date.now()+LEASE_MS}));}
+    catch(error){blockAttempt();}
+  },10000);
+  return true;
+}
+async function acquireAttempt(id){
+  if(!validAttemptId(id))return false;
+  if(ownedAttemptId===id&&ownsAttempt())return true;
+  await releaseAttempt();sessionBlocked=false;
+  if(!navigator.locks?.request)return acquireLease(id);
+  return new Promise(resolve=>{
+    let answered=false;
+    const answer=value=>{if(!answered){answered=true;resolve(value);}};
+    browserLockTask=navigator.locks.request(ATTEMPT_LOCK_PREFIX+id,{mode:"exclusive",ifAvailable:true},lock=>{
+      if(!lock){answer(false);return;}
+      ownedAttemptId=id;leaseMode=false;sessionBlocked=false;
+      const held=new Promise(release=>{releaseBrowserLock=release;});answer(true);return held;
+    }).catch(error=>{answer(acquireLease(id));});
+  });
+}
+async function releaseAttempt(){
+  clearInterval(leaseTimer);leaseTimer=null;
+  const id=ownedAttemptId;
+  if(leaseMode&&id&&readLease(id)?.owner===PAGE_OWNER_ID){try{localStorage.removeItem(ATTEMPT_LOCK_PREFIX+id);}catch(error){}}
+  ownedAttemptId=null;leaseMode=false;
+  if(releaseBrowserLock){releaseBrowserLock();releaseBrowserLock=null;}
+  const task=browserLockTask;browserLockTask=null;if(task)await task;
+}
+function prepareWelcome(message=""){
+  const preview=$("#oralPreview");if(preview.src.startsWith("blob:"))URL.revokeObjectURL(preview.src);
+  preview.removeAttribute("src");preview.load();preview.classList.add("hidden");$("#oralUpload").value="";
+  $("#recordStatus").textContent="No recording";$("#recordTime").textContent="00:00";
+  $("#oralValidation").textContent="Required duration: 2–3 minutes.";
+  state=freshState();oralBlob=null;oralValid=false;finalPayload=null;restoring=false;sessionBlocked=false;
+  $("#app").classList.add("hidden");$("#welcomeScreen").classList.remove("hidden");
+  $("#identityForm").reset();$("#resumeAttemptForm").reset();
+  identityReady=true;$("#identityForm button[type=submit]").disabled=false;
+  $("#resumeAttemptBtn").disabled=false;
+  $("#welcomeSessionNotice").textContent=message;$("#welcomeSessionNotice").classList.toggle("hidden",!message);
+}
+async function leaveAttempt(){
+  if(submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording"){
+    toast("Finish the recording or current delivery before changing student.");return;
+  }
+  collectAnswers();if(ownsAttempt())saveState();
+  cleanupRecording();clearInterval(timerHandle);
+  for(const id of ["audio1","audio2"]){$("#"+id).pause();clearTimeout(cooldownHandles.get(id));}
+  audioPlaying=null;setActiveAttempt(null);await releaseAttempt();prepareWelcome();
+}
+async function handleResumeAttempt(event){
+  event.preventDefault();if(!identityReady||state.started)return;
+  const code=$("#resumeAttemptCode").value.trim().toLowerCase();
+  if(!validAttemptId(code)){toast("Enter the complete attempt code shown in your test or receipt.");return;}
+  $("#resumeAttemptBtn").disabled=true;
+  try{
+    if(!loadState(code)){toast("No saved attempt with this code was found on this computer.");return;}
+    if(!(await acquireAttempt(code))){state=freshState();toast("This attempt is open in another tab. Continue there or start a new test.");return;}
+    setActiveAttempt(code);identityReady=false;await showApp();
+  }finally{$("#resumeAttemptBtn").disabled=false;}
+}
+
 function toast(message){
   clearTimeout(toastHandle);const el=$("#toast");el.textContent=message;el.classList.add("show");
   toastHandle=setTimeout(()=>el.classList.remove("show"),4500);
@@ -294,8 +415,10 @@ function persistenceWarning(message){
   $("#saveStatus").textContent="Autosave needs attention";
 }
 function saveState(){
+  if(!state.started||!validAttemptId(state.submissionId)||!ownsAttempt())return false;
   try{
-    localStorage.setItem(STORAGE_KEY,JSON.stringify(state));
+    localStorage.setItem(ATTEMPT_PREFIX+state.submissionId,JSON.stringify(state));
+    setActiveAttempt(state.submissionId);
     $("#saveStatus").textContent="Saved: "+new Date().toLocaleTimeString("en-US",{hour:"2-digit",minute:"2-digit"});
     return true;
   }catch(error){
@@ -303,12 +426,12 @@ function saveState(){
     return false;
   }
 }
-function loadState(){
+function loadState(attemptId=readActiveAttempt()){
+  if(!validAttemptId(attemptId))return false;
   try{
-    const raw=localStorage.getItem(STORAGE_KEY);if(!raw)return false;
+    const raw=localStorage.getItem(ATTEMPT_PREFIX+attemptId);if(!raw)return false;
     const saved=JSON.parse(raw);
-    if(saved.schemaVersion!==2 || !saved.started || typeof saved.submissionId!=="string" ||
-       !saved.submissionId || !Number.isFinite(Date.parse(saved.startTime)))return false;
+    if(![2,3].includes(saved.schemaVersion)||!saved.started||saved.submissionId!==attemptId||!Number.isFinite(Date.parse(saved.startTime)))return false;
     const next=freshState();
     next.submissionId=saved.submissionId;next.started=true;next.startTime=saved.startTime;
     next.writtenEndTime=Number.isFinite(Date.parse(saved.writtenEndTime))?saved.writtenEndTime:null;
@@ -382,9 +505,11 @@ function restoreForm(){
   updateWordCounter();
 }
 async function showApp(){
+  if(!ownsAttempt())return;
   restoring=true;
   $("#welcomeScreen").classList.add("hidden");$("#app").classList.remove("hidden");
   $("#studentBadge").textContent=state.identity.studentName||"Student";
+  $("#attemptCodeBadge").textContent=state.submissionId.toUpperCase();
   restoreForm();initNav();refreshControls();
   navigate(state.finalized?"results":state.writtenLocked?"oral":state.currentSection,true);
   startTimer();
@@ -411,7 +536,7 @@ async function showApp(){
   if(!state.writtenLocked)for(const id of ["audio1","audio2"])if(state.audioCooldownUntil[id]>Date.now())runCooldown(id);
 }
 function collectAnswers(){
-  if(!state.started||state.writtenLocked||state.finalized)return;
+  if(!state.started||state.writtenLocked||state.finalized||!ownsAttempt())return;
   const answers={};
   $$('#testForm input[type="radio"]:checked').forEach(el=>{
     if(Object.hasOwn(OBJECTIVE_KEY,el.name.slice(1))&&["A","B","C","D"].includes(el.value))answers[el.name]=el.value;
@@ -454,16 +579,17 @@ function updateWordCounter(){
   $("#wordGuidance").textContent=n<70?`${70-n} more words required to reach the minimum`:n>90?`${n-90} words over the maximum`:"Length requirement met";
 }
 function refreshControls(){
-  const locked=state.writtenLocked||state.finalized;
+  const locked=state.writtenLocked||state.finalized||sessionBlocked;
   $("#testForm").classList.toggle("locked",locked);
   $$("[data-written] input, [data-written] textarea, [data-written] button").forEach(el=>el.disabled=locked);
-  $$(".nav-btn").forEach(button=>button.disabled=state.finalized||submissionBusy||(button.dataset.target==="oral"&&!locked));
+  $$(".nav-btn").forEach(button=>button.disabled=state.finalized||submissionBusy||sessionBlocked||(button.dataset.target==="oral"&&!locked));
   const recording=mediaRecorder?.state==="recording";
-  const editable=locked&&!state.finalized&&!submissionBusy&&!restoring;
+  const editable=locked&&!state.finalized&&!submissionBusy&&!restoring&&!sessionBlocked;
   const supported=!!(window.isSecureContext&&navigator.mediaDevices?.getUserMedia&&window.MediaRecorder);
   $("#secureContextMessage").classList.toggle("hidden",supported);
   $("#startRecordBtn").disabled=!editable||!supported||!!oralBlob||recording||recordingStarting||oralProcessing;
   $("#stopRecordBtn").disabled=!recording;
+  $("#switchStudentBtn").disabled=submissionBusy||oralProcessing||recordingStarting||recording;
   $("#deleteRecordBtn").disabled=!editable||!oralBlob||recording||recordingStarting||oralProcessing;
   $("#oralUpload").disabled=!editable||recording||recordingStarting||oralProcessing;
   $("#downloadOralBtn").disabled=!oralBlob||recording||oralProcessing;
@@ -473,7 +599,7 @@ function refreshControls(){
   for(const id of ["audio1","audio2"])updateAudioStatus(id);
 }
 function startTimer(){
-  clearInterval(timerHandle);if(!state.started||state.writtenLocked||state.finalized)return;
+  clearInterval(timerHandle);if(!state.started||state.writtenLocked||state.finalized||!ownsAttempt())return;
   timerHandle=setInterval(updateTimer,1000);updateTimer();
 }
 function updateTimer(){
@@ -485,7 +611,7 @@ function updateTimer(){
   if(left===0){clearInterval(timerHandle);void finishWritten(true);}
 }
 async function finishWritten(auto=false){
-  if(state.writtenLocked||state.finalized)return;
+  if(state.writtenLocked||state.finalized||!ownsAttempt())return;
   if(!auto&&finishPending)return;
   if(auto&&activeModal)activeModal(false);
   collectAnswers();
@@ -521,7 +647,7 @@ function setupAudioPlayers(){
   });
 }
 async function playControlledAudio(id){
-  if(state.writtenLocked||state.finalized||audioPlaying||!Object.hasOwn(state.audioPlays,id))return;
+  if(state.writtenLocked||state.finalized||!ownsAttempt()||audioPlaying||!Object.hasOwn(state.audioPlays,id))return;
   if(state.audioPlays[id]>=APP_CONFIG.maxAudioPlays||Date.now()<state.audioCooldownUntil[id])return;
   const audio=$("#"+id),previous=state.audioPlays[id];audioPlaying=id;state.audioPlays[id]++;
   saveState();for(const player of ["audio1","audio2"])updateAudioStatus(player);
@@ -545,7 +671,7 @@ function updateAudioStatus(id){
   const button=$(`.play-btn[data-audio="${id}"]`);if(!button)return;
   const plays=state.audioPlays[id]||0,remaining=APP_CONFIG.maxAudioPlays-plays;
   const cooldown=(state.audioCooldownUntil[id]||0)-Date.now();
-  button.disabled=state.writtenLocked||state.finalized||remaining<=0||cooldown>0||!!audioPlaying;
+  button.disabled=state.writtenLocked||state.finalized||sessionBlocked||remaining<=0||cooldown>0||!!audioPlaying;
   $("#status-"+id).textContent=state.writtenLocked?"Written section completed.":audioPlaying===id?`Playing. Available playbacks after this one: ${remaining}`:remaining<=0?"Playback limit reached.":cooldown>0?`Available playbacks: ${remaining}. Wait ${Math.ceil(cooldown/1000)} seconds.`:`Available playbacks: ${remaining}`;
 }
 function openDb(){
@@ -614,12 +740,12 @@ function cleanupRecording(stream=mediaStream){
   $("#recordIndicator").classList.remove("recording");
 }
 async function startRecording(){
-  if(!state.writtenLocked||state.finalized||submissionBusy||recordingStarting||oralProcessing||oralBlob||mediaRecorder?.state==="recording")return;
+  if(!state.writtenLocked||state.finalized||!ownsAttempt()||submissionBusy||recordingStarting||oralProcessing||oralBlob||mediaRecorder?.state==="recording")return;
   if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){toast("Recording is unavailable here. Upload an audio file instead.");return;}
   recordingStarting=true;refreshControls();const sessionId=state.submissionId;let stream=null;
   try{
     stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-    if(state.finalized||state.submissionId!==sessionId){stream.getTracks().forEach(track=>track.stop());return;}
+    if(state.finalized||sessionBlocked||state.submissionId!==sessionId){stream.getTracks().forEach(track=>track.stop());return;}
     mediaStream=stream;const mime=chooseMime(),recorder=new MediaRecorder(stream,mime?{mimeType:mime}:undefined),chunks=[];
     mediaRecorder=recorder;
     recorder.ondataavailable=event=>{if(event.data.size)chunks.push(event.data);};
@@ -632,7 +758,7 @@ async function startRecording(){
       const blob=new Blob(chunks,{type:recorder.mimeType||"audio/webm"});
       oralProcessing=true;cleanupRecording(stream);$("#recordStatus").textContent="Checking recording…";refreshControls();
       try{
-        if(state.submissionId!==sessionId||state.finalized)return;
+        if(state.submissionId!==sessionId||state.finalized||sessionBlocked)return;
         if(!blob.size)throw new Error("The recording is empty. Please record again.");
         if(blob.size>APP_CONFIG.maxOralBytes)throw new Error("The recording exceeds 12 MB. Use a smaller audio file.");
         const measured=await probeAudio(blob,duration);
@@ -655,6 +781,7 @@ function stopRecording(){
   if(mediaRecorder?.state==="recording"){try{mediaRecorder.stop();}catch(error){cleanupRecording();refreshControls();}}
 }
 async function commitOralResponse(blob,meta){
+  if(!ownsAttempt())return;
   oralBlob=blob;state.oralAttempts++;state.oralMeta={...meta,id:uuid()};
   oralValid=isOralDurationValid(meta.durationSeconds);saveState();showOralPreview(blob);
   try{await saveOralBlob(blob,state.oralMeta);}
@@ -669,7 +796,7 @@ function showOralPreview(blob){
   $("#oralValidation").textContent=oralValid?"Duration requirement met. Listen to the recording before submitting.":"The audio must last 2–3 minutes. Download this recording if needed, then delete it and record again.";
 }
 async function deleteRecording(){
-  if(state.finalized||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
+  if(state.finalized||!ownsAttempt()||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
   const ok=await openModal("Delete recording","<p>You will be able to record again. Download this recording first if you want to keep it.</p>",{confirmText:"Delete"});
   if(!ok||state.finalized)return;
   oralBlob=null;oralValid=false;state.oralMeta=null;saveState();
@@ -682,7 +809,7 @@ async function deleteRecording(){
 async function handleOralUpload(event){
   const input=event.target,file=input.files?.[0];
   if(!file)return;
-  if(!state.writtenLocked||state.finalized||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording"){input.value="";return;}
+  if(!state.writtenLocked||state.finalized||!ownsAttempt()||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording"){input.value="";return;}
   oralProcessing=true;refreshControls();
   try{
     if(!file.size)throw new Error("The selected file is empty.");
@@ -753,7 +880,7 @@ async function sendToSheets(payload){
   finally{clearTimeout(timeout);}
 }
 async function submitTest(){
-  if(state.finalized||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
+  if(state.finalized||!ownsAttempt()||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
   if(!state.writtenLocked){toast("Finish the written section first.");return;}
   if(!oralBlob||!oralValid){toast("Provide a playable oral recording lasting 2–3 minutes.");return;}
   submissionBusy=true;refreshControls();
@@ -781,7 +908,7 @@ async function deliverFinalPayload(payload){
   saveState();renderResults(payload,result);
 }
 async function retrySubmission(){
-  if(!state.finalized||state.submitted||submissionBusy)return;
+  if(!state.finalized||state.submitted||!ownsAttempt()||submissionBusy)return;
   submissionBusy=true;refreshControls();updateRetryButton();
   try{
     const payload=await getFinalPayload();if(!payload.oral?.dataUrl)throw new Error("The oral recording is missing from this recovered copy. Submit your previously downloaded backup to the instructor.");
@@ -791,13 +918,13 @@ async function retrySubmission(){
 }
 function updateRetryButton(){
   const retry=$("#retrySubmitBtn");retry.classList.toggle("hidden",!state.finalized||state.submitted||!APP_CONFIG.googleAppsScriptUrl.trim());
-  retry.disabled=submissionBusy||restoring;retry.textContent=submissionBusy?"Sending…":"Retry delivery";
+  retry.disabled=submissionBusy||restoring||sessionBlocked;retry.textContent=submissionBusy?"Sending…":"Retry delivery";
   $("#newSessionBtn").disabled=submissionBusy;
 }
 function renderResults(payload,result={}){
   const scores=payload.scores;$("#objectiveScore").textContent=APP_CONFIG.showObjectiveScoreToStudent?scores.objectiveTotal:"Recorded";
   $("#pendingScore").textContent=scores.manualPendingMaximum??40;
-  $("#submissionCode").textContent=state.submissionId.slice(0,8).toUpperCase();
+  $("#submissionCode").textContent=state.submissionId.toUpperCase();
   const labels={listening:"Listening Comprehension / 10",reading:"Reading Comprehension / 10",language:"Language Use / 20",mediation:"Objective Mediation / 10",research:"Research Readiness / 10"};
   $("#sectionScores").innerHTML=Object.entries(scores.sections||{}).map(([key,value])=>`<div class="score-card"><strong>${APP_CONFIG.showObjectiveScoreToStudent?Number(value):"—"}</strong><span>${labels[key]||"Section"}</span></div>`).join("");
   const box=$("#submissionStatus");
@@ -842,19 +969,19 @@ function downloadBlob(blob,name){
   document.body.appendChild(anchor);anchor.click();anchor.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
 }
 async function clearSession(){
-  if(submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
+  if(submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording"||!ownsAttempt())return;
   const oldId=state.submissionId;
-  try{localStorage.removeItem(STORAGE_KEY);}catch(error){persistenceWarning("The saved session could not be cleared. Use a separate browser profile for a new student.");return;}
-  identityReady=false;cleanupRecording();clearInterval(timerHandle);
-  // Reset memory before reloading so beforeunload cannot recreate the old session.
+  try{localStorage.removeItem(ATTEMPT_PREFIX+oldId);}catch(error){persistenceWarning("The saved attempt could not be cleared. Keep the backup and notify the instructor.");return;}
+  setActiveAttempt(null);await releaseAttempt();cleanupRecording();clearInterval(timerHandle);
   state=freshState();oralBlob=null;oralValid=false;finalPayload=null;
-  if(oldId){try{await removeDb(DB_STORE,oldId);await removeDb(PAYLOAD_STORE,oldId);}catch(error){/* Orphaned records are not reused by a new session ID. */}}
-  location.reload();
+  try{await removeDb(DB_STORE,oldId);await removeDb(PAYLOAD_STORE,oldId);}catch(error){}
+  prepareWelcome();
 }
 async function requestNewSession(){
-  if(submissionBusy)return;
-  const ok=await openModal("Start a new session","<p>Download the JSON backup before continuing. This will delete the responses and recording saved for this browser session.</p>",{confirmText:"Delete and start a new session"});
-  if(ok)await clearSession();
+  if(submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
+  const code=state.submissionId||"";
+  const ok=await openModal("Change student",`<p>Your saved attempt will remain separate from the next student's test.</p><p>Keep this code to resume it on this computer: <strong>${escapeHtml(code.toUpperCase())}</strong>.</p><p>The written timer keeps running until the written section is completed.</p>`,{confirmText:"Save and change student"});
+  if(ok)await leaveAttempt();
 }
 async function handleIdentitySubmit(event){
   event.preventDefault();if(!identityReady||state.started)return;
@@ -864,12 +991,16 @@ async function handleIdentitySubmit(event){
   }
   if(!form.reportValidity())return;
   state=freshState();state.submissionId=uuid();state.started=true;state.startTime=nowIso();
+  if(!(await acquireAttempt(state.submissionId))){state=freshState();toast("A separate attempt could not be opened. Check browser storage and try again.");return;}
+  setActiveAttempt(state.submissionId);
   for(const name of ["studentName","documentId","email","group","teacher"])state.identity[name]=$("#"+name).value.trim();
   identityReady=false;saveState();await showApp();
 }
 function bindEvents(){
   if(eventsBound)return;eventsBound=true;
   $("#identityForm").addEventListener("submit",event=>void handleIdentitySubmit(event));
+  $("#resumeAttemptForm").addEventListener("submit",event=>void handleResumeAttempt(event));
+  $("#switchStudentBtn").addEventListener("click",()=>void requestNewSession());
   ["studentName","documentId","group"].forEach(name=>$("#"+name).addEventListener("input",()=>$("#"+name).setCustomValidity("")));
   $("#testForm").addEventListener("submit",event=>event.preventDefault());
   $("#testForm").addEventListener("input",event=>{if(event.target.id==="writingText")updateWordCounter();collectAnswers();});
@@ -886,21 +1017,29 @@ function bindEvents(){
   document.addEventListener("visibilitychange",()=>{
     if(state.started&&!state.finalized){
       if(document.hidden){collectAnswers();state.visibilityEvents.push({at:nowIso(),type:"hidden"});saveState();}
-      else if(!state.writtenLocked)updateTimer();
+      else if(ownsAttempt()&&!state.writtenLocked)updateTimer();
     }
   });
   window.addEventListener("beforeunload",collectAnswers);
-  window.addEventListener("pagehide",()=>{collectAnswers();if(mediaRecorder?.state==="recording")stopRecording();});
+  window.addEventListener("pagehide",()=>{collectAnswers();if(mediaRecorder?.state==="recording")stopRecording();void releaseAttempt();});
+  window.addEventListener("storage",event=>{
+    if(leaseMode&&ownedAttemptId&&event.key===ATTEMPT_LOCK_PREFIX+ownedAttemptId&&readLease(ownedAttemptId)?.owner!==PAGE_OWNER_ID)blockAttempt();
+  });
+  window.addEventListener("pageshow",async event=>{
+    if(event.persisted&&state.started){if(await acquireAttempt(state.submissionId)){refreshControls();startTimer();}else blockAttempt();}
+  });
   setupAudioPlayers();
 }
 async function resumePrompt(){
-  bindEvents();loadState();
-  if(!state.started){identityReady=true;$("#identityForm button[type=submit]").disabled=false;return;}
-  const finalized=state.finalized;
-  const ok=await openModal(finalized?"Saved submission found":"Existing session found",`<p>A saved ${finalized?"submission":"test"} belongs to <strong>${escapeHtml(state.identity.studentName||"student")}</strong>.</p>`,{confirmText:finalized?"View receipt":"Continue",cancelText:"New session"});
-  if(ok){await showApp();return;}
-  const reset=await openModal("Start a new session","<p>The saved responses and recording will be deleted. Keep a downloaded backup if you need them.</p>",{confirmText:"Delete and start"});
-  if(reset)await clearSession();else await showApp();
+  bindEvents();migratePreviousDraft();
+  const id=readActiveAttempt();
+  if(!id||!loadState(id)){setActiveAttempt(null);prepareWelcome();return;}
+  if(!(await acquireAttempt(id))){setActiveAttempt(null);prepareWelcome("That attempt is already open in another tab. Start your own test here or continue in the other tab.");return;}
+  const ok=await openModal(state.finalized?"Saved submission found":"Existing session found",`<p>This tab has a saved attempt for <strong>${escapeHtml(state.identity.studentName||"student")}</strong>.</p>`,{confirmText:state.finalized?"View receipt":"Continue",cancelText:"Different student"});
+  if(ok)await showApp();else{
+    const change=await openModal("Change student","<p>The existing attempt will remain saved with its own code. The next student will start with blank responses.</p>",{confirmText:"Change student"});
+    if(change)await leaveAttempt();else await showApp();
+  }
 }
 resumePrompt().catch(error=>{
   console.error(error);persistenceWarning("The application could not restore the session. Keep this tab open and notify the instructor.");
