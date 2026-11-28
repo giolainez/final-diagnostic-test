@@ -61,8 +61,8 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
     </div>
     <div class="welcome-content">
       <div class="info-grid">
-        <div class="info-chip"><strong>80 minutes</strong><span>Written section</span></div>
-        <div class="info-chip"><strong>2–3 minutes</strong><span>Oral Production</span></div>
+        <div class="info-chip"><strong>80 minutes</strong><span>First section</span></div>
+        <div class="info-chip"><strong>2–5 minutes</strong><span>Oral Production</span></div>
         <div class="info-chip"><strong>100 points</strong><span>Internal diagnostic profile</span></div>
       </div>
       <div class="notice warning"><strong>Test conditions</strong><small>Do not use dictionaries, machine translation tools, or AI assistants. Each audio recording may be played no more than twice.</small></div>
@@ -90,7 +90,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
   <div class="topbar-inner">
     <div class="brand-mark" aria-hidden="true">UdeA</div>
     <div class="brand-text"><strong>Final Diagnostic Test</strong><span>English and Translation Readiness I · 2026-2</span></div>
-    <div id="timer" class="timer"><span aria-hidden="true">⏱</span><span class="timer-label">Written section</span><strong id="timerText">80:00</strong></div>
+    <div id="timer" class="timer"><span aria-hidden="true">⏱</span><span class="timer-label">First section</span><strong id="timerText">80:00</strong></div>
   </div>
 </header>
 <div class="shell">
@@ -193,22 +193,22 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 <fieldset class="question-card" id="qcard-38"><legend><span class="q-number">38</span>Which source is most appropriate to verify the meaning and pronunciation of an English word?</legend><div class="options"><label class="option"><input type="radio" name="q38" value="A" data-q="38"><span class="option-letter">A</span><span>An anonymous social-media post</span></label><label class="option"><input type="radio" name="q38" value="B" data-q="38"><span class="option-letter">B</span><span>A recognized learner’s dictionary</span></label><label class="option"><input type="radio" name="q38" value="C" data-q="38"><span class="option-letter">C</span><span>A personal advertisement</span></label><label class="option"><input type="radio" name="q38" value="D" data-q="38"><span class="option-letter">D</span><span>An image without context</span></label></div></fieldset>
 <fieldset class="question-card" id="qcard-39"><legend><span class="q-number">39</span>To check whether “make a reservation” is a frequent combination, the most useful resource is:</legend><div class="options"><label class="option"><input type="radio" name="q39" value="A" data-q="39"><span class="option-letter">A</span><span>A bilingual word list only</span></label><label class="option"><input type="radio" name="q39" value="B" data-q="39"><span class="option-letter">B</span><span>A corpus or dictionary with examples</span></label><label class="option"><input type="radio" name="q39" value="C" data-q="39"><span class="option-letter">C</span><span>A calculator</span></label><label class="option"><input type="radio" name="q39" value="D" data-q="39"><span class="option-letter">D</span><span>A map</span></label></div></fieldset>
 <fieldset class="question-card" id="qcard-40"><legend><span class="q-number">40</span>When two sources give different equivalents, the best first action is:</legend><div class="options"><label class="option"><input type="radio" name="q40" value="A" data-q="40"><span class="option-letter">A</span><span>Choose the shortest word</span></label><label class="option"><input type="radio" name="q40" value="B" data-q="40"><span class="option-letter">B</span><span>Use the first result automatically</span></label><label class="option"><input type="radio" name="q40" value="C" data-q="40"><span class="option-letter">C</span><span>Compare context, register, examples, and source reliability</span></label><label class="option"><input type="radio" name="q40" value="D" data-q="40"><span class="option-letter">D</span><span>Translate word by word</span></label></div></fieldset>
-          <div class="actions"><button type="button" class="ghost prev-btn">Previous</button><button type="button" id="finishWrittenBtn" class="primary">Finish written section</button></div>
+          <div class="actions"><button type="button" class="ghost prev-btn">Previous</button><button type="button" id="finishWrittenBtn" class="primary">Finish First section</button></div>
         </div>
       </section>
 
       <section class="panel section-view hidden" data-section="oral">
         <div class="section-head"><div class="eyebrow">Section 7 · 15 points</div><h2>Oral Production</h2><p>Record a 2–3 minute audio response. You may use keyword notes, but you may not read a complete script.</p></div>
         <div class="section-body">
-          <div id="writtenLockInfo" class="locked-banner"><strong>The written section must be completed before recording is enabled.</strong></div>
+          <div id="writtenLockInfo" class="locked-banner"><strong>The First section must be completed before recording is enabled.</strong></div>
           <div class="oral-prompts"><strong>Address all four prompts:</strong><ol><li>Introduce yourself: state your name, city of origin, and academic program.</li><li>Describe a habitual activity and a place in your city.</li><li>Mention a past activity and a future plan.</li><li>Recommend a place to a visitor and briefly explain why.</li></ol></div>
           <div class="recorder">
             <div id="secureContextMessage" class="notice warning hidden"><strong>Microphone recording is unavailable.</strong><small>Use a browser that supports recording over HTTPS or localhost, or upload an audio file below.</small></div>
             <div class="rec-controls"><button type="button" id="startRecordBtn" class="primary" disabled>Start recording</button><button type="button" id="stopRecordBtn" class="danger-btn" disabled>Stop</button><button type="button" id="deleteRecordBtn" class="ghost" disabled>Delete and record again</button><button type="button" id="downloadOralBtn" class="secondary" disabled>Download recording</button></div>
             <div id="recordIndicator" class="record-indicator"><span class="dot"></span><span id="recordStatus">No recording</span><span id="recordTime" class="record-time">00:00</span></div>
-            <p id="oralValidation" class="audio-status" role="status">Required duration: 2–3 minutes.</p>
+            <p id="oralValidation" class="audio-status" role="status">Required duration: 2–5 minutes.</p>
             <audio id="oralPreview" class="audio-preview hidden" controls></audio>
-            <div class="upload-fallback"><label for="oralUpload"><strong>Alternative: upload a recording</strong></label><input id="oralUpload" type="file" accept="audio/*" disabled><small>Upload a playable 2–3 minute audio recording. Maximum file size: 12 MB.</small></div>
+            <div class="upload-fallback"><label for="oralUpload"><strong>Alternative: upload a recording</strong></label><input id="oralUpload" type="file" accept="audio/*" disabled><small>Upload a playable 2–3 minute audio recording. Maximum file size: 20 MB.</small></div>
           </div>
           <div class="actions"><button type="button" class="ghost prev-btn">Back</button><button type="button" id="submitBtn" class="primary" disabled>Submit test</button></div>
         </div>
@@ -377,7 +377,7 @@ function prepareWelcome(message=""){
   const preview=$("#oralPreview");if(preview.src.startsWith("blob:"))URL.revokeObjectURL(preview.src);
   preview.removeAttribute("src");preview.load();preview.classList.add("hidden");$("#oralUpload").value="";
   $("#recordStatus").textContent="No recording";$("#recordTime").textContent="00:00";
-  $("#oralValidation").textContent="Required duration: 2–3 minutes.";
+  $("#oralValidation").textContent="Required duration: 2–5 minutes.";
   state=freshState();oralBlob=null;oralValid=false;finalPayload=null;restoring=false;sessionBlocked=false;
   $("#app").classList.add("hidden");$("#welcomeScreen").classList.remove("hidden");
   $("#identityForm").reset();$("#resumeAttemptForm").reset();
@@ -547,7 +547,7 @@ function collectAnswers(){
 function navigate(section,force=false){
   let sec=SECTION_ORDER.includes(section)?section:"listening";
   if(state.finalized)sec="results";
-  if(sec==="oral"&&!state.writtenLocked){if(!force)toast("Finish the written section first.");sec="research";}
+  if(sec==="oral"&&!state.writtenLocked){if(!force)toast("Finish the First section first.");sec="research";}
   if(sec==="results"&&!state.finalized)return;
   state.currentSection=sec;saveState();
   $$(".section-view").forEach(view=>view.classList.toggle("hidden",view.dataset.section!==sec));
@@ -594,7 +594,7 @@ function refreshControls(){
   $("#oralUpload").disabled=!editable||recording||recordingStarting||oralProcessing;
   $("#downloadOralBtn").disabled=!oralBlob||recording||oralProcessing;
   $("#submitBtn").disabled=!editable||!oralValid||recording||recordingStarting||oralProcessing;
-  $("#writtenLockInfo").textContent=state.finalized?"Responses finalized. The oral recording is locked.":locked?"Written section completed. Oral recording is now enabled.":"The written section must be completed before recording is enabled.";
+  $("#writtenLockInfo").textContent=state.finalized?"Responses finalized. The oral recording is locked.":locked?"First section completed. Oral recording is now enabled.":"The First section must be completed before recording is enabled.";
   if(locked){$("#timerText").textContent="COMPLETED";$("#timer").classList.remove("warning","danger");}
   for(const id of ["audio1","audio2"])updateAudioStatus(id);
 }
@@ -619,7 +619,7 @@ async function finishWritten(auto=false){
     finishPending=true;
     const missing=Object.keys(OBJECTIVE_KEY).filter(q=>!state.answers["q"+q]).length;
     const trans=[26,27,28,29,30].filter(q=>!(state.answers["q"+q]||"").trim()).length;
-    const ok=await openModal("Finish written section",`<p>After you confirm, you will not be able to modify the written section.</p><ul><li>Unanswered objective questions: <strong>${missing}</strong></li><li>Unanswered open-ended translations: <strong>${trans}</strong></li><li>Written Production: <strong>${wordCount(state.answers.writingText||"")} words</strong></li></ul>`,{confirmText:"Finish and continue"});
+    const ok=await openModal("Finish First section",`<p>After you confirm, you will not be able to modify the First section.</p><ul><li>Unanswered objective questions: <strong>${missing}</strong></li><li>Unanswered open-ended translations: <strong>${trans}</strong></li><li>Written Production: <strong>${wordCount(state.answers.writingText||"")} words</strong></li></ul>`,{confirmText:"Finish and continue"});
     finishPending=false;if(!ok||state.writtenLocked||state.finalized)return;
   }
   collectAnswers();state.writtenLocked=true;
@@ -627,7 +627,7 @@ async function finishWritten(auto=false){
   clearInterval(timerHandle);
   for(const id of ["audio1","audio2"]){$("#"+id).pause();clearTimeout(cooldownHandles.get(id));}
   audioPlaying=null;saveState();refreshControls();navigate("oral",true);
-  toast(auto?"Written time has ended. Your responses are locked. Continue with the oral response.":"The written section is locked. Continue with the oral response.");
+  toast(auto?"First time has ended. Your responses are locked. Continue with the oral response.":"The First section is locked. Continue with the oral response.");
 }
 function setupAudioPlayers(){
   $$(".play-btn").forEach(button=>{
@@ -672,7 +672,7 @@ function updateAudioStatus(id){
   const plays=state.audioPlays[id]||0,remaining=APP_CONFIG.maxAudioPlays-plays;
   const cooldown=(state.audioCooldownUntil[id]||0)-Date.now();
   button.disabled=state.writtenLocked||state.finalized||sessionBlocked||remaining<=0||cooldown>0||!!audioPlaying;
-  $("#status-"+id).textContent=state.writtenLocked?"Written section completed.":audioPlaying===id?`Playing. Available playbacks after this one: ${remaining}`:remaining<=0?"Playback limit reached.":cooldown>0?`Available playbacks: ${remaining}. Wait ${Math.ceil(cooldown/1000)} seconds.`:`Available playbacks: ${remaining}`;
+  $("#status-"+id).textContent=state.writtenLocked?"First section completed.":audioPlaying===id?`Playing. Available playbacks after this one: ${remaining}`:remaining<=0?"Playback limit reached.":cooldown>0?`Available playbacks: ${remaining}. Wait ${Math.ceil(cooldown/1000)} seconds.`:`Available playbacks: ${remaining}`;
 }
 function openDb(){
   if(dbPromise)return dbPromise;
@@ -760,14 +760,14 @@ async function startRecording(){
       try{
         if(state.submissionId!==sessionId||state.finalized||sessionBlocked)return;
         if(!blob.size)throw new Error("The recording is empty. Please record again.");
-        if(blob.size>APP_CONFIG.maxOralBytes)throw new Error("The recording exceeds 12 MB. Use a smaller audio file.");
+        if(blob.size>APP_CONFIG.maxOralBytes)throw new Error("The recording exceeds 20 MB. Use a smaller audio file.");
         const measured=await probeAudio(blob,duration);
         await commitOralResponse(blob,{type:blob.type,size:blob.size,durationSeconds:Math.round(measured),source:"recorder"});
       }catch(error){$("#recordStatus").textContent="Recording could not be prepared";toast(error.message||"Please record again.");}
       finally{oralProcessing=false;refreshControls();updateProgress();}
     };
     recordStartedAt=performance.now();recorder.start(500);$("#recordIndicator").classList.add("recording");
-    $("#recordStatus").textContent="Recording";$("#oralValidation").textContent="Speak for 2–3 minutes. Recording stops at 3 minutes.";
+    $("#recordStatus").textContent="Recording";$("#oralValidation").textContent="Speak for 2–5 minutes. Recording stops at 3 minutes.";
     recordTimer=setInterval(updateRecordTime,250);recordStopHandle=setTimeout(stopRecording,APP_CONFIG.maxOralSeconds*1000);updateRecordTime();
   }catch(error){cleanupRecording(stream);toast("The microphone could not be accessed. Use the alternative file-upload option.");}
   finally{recordingStarting=false;refreshControls();}
@@ -793,7 +793,7 @@ function showOralPreview(blob){
   preview.src=URL.createObjectURL(blob);preview.classList.remove("hidden");
   $("#recordTime").textContent=formatTime(state.oralMeta?.durationSeconds||0);
   $("#recordStatus").textContent=oralValid?"Recording ready":"Recording needs adjustment";
-  $("#oralValidation").textContent=oralValid?"Duration requirement met. Listen to the recording before submitting.":"The audio must last 2–3 minutes. Download this recording if needed, then delete it and record again.";
+  $("#oralValidation").textContent=oralValid?"Duration requirement met. Listen to the recording before submitting.":"The audio must last 2–5 minutes. Download this recording if needed, then delete it and record again.";
 }
 async function deleteRecording(){
   if(state.finalized||!ownsAttempt()||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
@@ -802,7 +802,7 @@ async function deleteRecording(){
   oralBlob=null;oralValid=false;state.oralMeta=null;saveState();
   const preview=$("#oralPreview");if(preview.src.startsWith("blob:"))URL.revokeObjectURL(preview.src);
   preview.removeAttribute("src");preview.load();preview.classList.add("hidden");$("#oralUpload").value="";
-  $("#recordStatus").textContent="No recording";$("#recordTime").textContent="00:00";$("#oralValidation").textContent="Required duration: 2–3 minutes.";
+  $("#recordStatus").textContent="No recording";$("#recordTime").textContent="00:00";$("#oralValidation").textContent="Required duration: 2–5 minutes.";
   try{await removeDb(DB_STORE,state.submissionId);}catch(error){/* The cleared metadata prevents restoring a deleted blob. */}
   refreshControls();updateProgress();
 }
@@ -813,10 +813,10 @@ async function handleOralUpload(event){
   oralProcessing=true;refreshControls();
   try{
     if(!file.size)throw new Error("The selected file is empty.");
-    if(file.size>APP_CONFIG.maxOralBytes)throw new Error("The file exceeds the maximum size of 12 MB.");
+    if(file.size>APP_CONFIG.maxOralBytes)throw new Error("The file exceeds the maximum size of 20 MB.");
     if(file.type&&!file.type.startsWith("audio/")&&file.type!=="application/ogg")throw new Error("Select an audio recording, such as MP3, M4A, WAV, OGG, or WebM.");
     const duration=await probeAudio(file);
-    if(!isOralDurationValid(duration))throw new Error("The uploaded recording must last 2–3 minutes.");
+    if(!isOralDurationValid(duration))throw new Error("The uploaded recording must last 2–5 minutes.");
     if(state.finalized)return;
     await commitOralResponse(file,{type:file.type||"application/octet-stream",size:file.size,durationSeconds:Math.round(duration),source:"upload",originalName:file.name});
   }catch(error){toast(error.message||"The audio file could not be opened.");}
@@ -881,8 +881,8 @@ async function sendToSheets(payload){
 }
 async function submitTest(){
   if(state.finalized||!ownsAttempt()||submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
-  if(!state.writtenLocked){toast("Finish the written section first.");return;}
-  if(!oralBlob||!oralValid){toast("Provide a playable oral recording lasting 2–3 minutes.");return;}
+  if(!state.writtenLocked){toast("Finish the First section first.");return;}
+  if(!oralBlob||!oralValid){toast("Provide a playable oral recording lasting 2–5 minutes.");return;}
   submissionBusy=true;refreshControls();
   const ok=await openModal("Submit test","<p>Your answers and recording will be locked. Listen to the recording and verify your information before confirming.</p>",{confirmText:"Finalize and send"});
   if(!ok){submissionBusy=false;refreshControls();return;}
@@ -980,7 +980,7 @@ async function clearSession(){
 async function requestNewSession(){
   if(submissionBusy||oralProcessing||recordingStarting||mediaRecorder?.state==="recording")return;
   const code=state.submissionId||"";
-  const ok=await openModal("Change student",`<p>Your saved attempt will remain separate from the next student's test.</p><p>Keep this code to resume it on this computer: <strong>${escapeHtml(code.toUpperCase())}</strong>.</p><p>The written timer keeps running until the written section is completed.</p>`,{confirmText:"Save and change student"});
+  const ok=await openModal("Change student",`<p>Your saved attempt will remain separate from the next student's test.</p><p>Keep this code to resume it on this computer: <strong>${escapeHtml(code.toUpperCase())}</strong>.</p><p>The written timer keeps running until the First section is completed.</p>`,{confirmText:"Save and change student"});
   if(ok)await leaveAttempt();
 }
 async function handleIdentitySubmit(event){
